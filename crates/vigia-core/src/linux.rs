@@ -69,8 +69,16 @@ fn collect(session: &Session, path: &Path) -> io::Result<Snapshot> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
     use std::os::unix::fs::symlink;
+    use std::process::Command;
     use tempfile::tempdir;
+
+    fn revision<'a>(snapshot: &'a Snapshot, name: &str) -> &'a str {
+        let entry = snapshot.entries.iter().find(|e| e.name == name);
+        &entry.expect("La entrada no figura en la captura").revision
+    }
 
     #[test]
     fn xdg_paths() {
@@ -115,5 +123,107 @@ mod tests {
         let b = collect(&s, p).unwrap();
         assert_eq!(b.entries.len(), 1);
         assert_ne!(old.revision, b.entries[0].revision);
+    }
+
+    #[test]
+    fn admits_exactly_the_size_limit_and_skips_one_more_byte() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        let mut data = vec![b'a'; MAX_BYTES as usize];
+        fs::write(p.join("limite.desktop"), &data).unwrap();
+        fs::write(p.join("excede.desktop"), [&data[..], b"a"].concat()).unwrap();
+        let s = Session::default();
+        let a = collect(&s, p).unwrap();
+        assert_eq!((a.entries.len(), a.skipped), (1, 1));
+        // El último byte admitido también cuenta para detectar cambios.
+        *data.last_mut().unwrap() = b'b';
+        fs::write(p.join("limite.desktop"), &data).unwrap();
+        let b = collect(&s, p).unwrap();
+        assert_ne!(
+            revision(&a, "limite.desktop"),
+            revision(&b, "limite.desktop")
+        );
+    }
+
+    #[test]
+    fn skips_and_counts_non_utf8_desktop_names() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        for name in [&b"faro\xff.desktop"[..], b"\xfe.desktop", b"nota\xff.txt"] {
+            fs::write(p.join(OsString::from_vec(name.to_vec())), "test").unwrap();
+        }
+        fs::write(p.join("Señal.desktop"), "test").unwrap();
+        let a = collect(&Session::default(), p).unwrap();
+        // Solo cuentan los nombres con extensión .desktop. El .txt queda fuera del alcance.
+        assert_eq!((a.entries.len(), a.skipped), (1, 2));
+        assert_eq!(a.entries[0].name, "Señal.desktop");
+    }
+
+    #[test]
+    fn hidden_entries_are_listed_without_claiming_they_run() {
+        let d = tempdir().unwrap();
+        let file = d.path().join("Faro.desktop");
+        let text = "[Desktop Entry]\nType=Application\nName=Faro\nExec=/ficticio/faro\n";
+        let s = Session::default();
+        fs::write(&file, text).unwrap();
+        let a = collect(&s, d.path()).unwrap();
+        fs::write(&file, format!("{text}Hidden=true\n")).unwrap();
+        let b = collect(&s, d.path()).unwrap();
+        // Desactivar una entrada es una modificación, no una retirada ni una omisión.
+        assert_eq!((b.entries.len(), b.skipped), (1, 0));
+        assert_ne!(revision(&a, "Faro.desktop"), revision(&b, "Faro.desktop"));
+        // El contrato solo lleva nombre y revisión, sin estado de ejecución.
+        let json = serde_json::to_value(&b).unwrap();
+        let expected = serde_json::json!({
+            "source": "linux-xdg",
+            "entries": [{ "name": "Faro.desktop", "revision": revision(&b, "Faro.desktop") }],
+            "skipped": 0,
+        });
+        assert_eq!(json, expected);
+    }
+
+    #[test]
+    fn a_change_only_affects_the_entry_with_the_same_case() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        fs::write(p.join("Faro.desktop"), "one").unwrap();
+        fs::write(p.join("faro.desktop"), "one").unwrap();
+        let s = Session::default();
+        let a = collect(&s, p).unwrap();
+        fs::write(p.join("faro.desktop"), "two").unwrap();
+        let b = collect(&s, p).unwrap();
+        assert_eq!((b.entries.len(), b.skipped), (2, 0));
+        assert_eq!(revision(&a, "Faro.desktop"), revision(&b, "Faro.desktop"));
+        assert_ne!(revision(&a, "faro.desktop"), revision(&b, "faro.desktop"));
+    }
+
+    #[test]
+    fn skips_and_counts_directories_and_pipes() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        fs::create_dir(p.join("carpeta.desktop")).unwrap();
+        let mut mkfifo = Command::new("mkfifo");
+        let status = mkfifo.arg(p.join("tuberia.desktop")).status().unwrap();
+        assert!(status.success());
+        fs::write(p.join("Faro.desktop"), "test").unwrap();
+        let a = collect(&Session::default(), p).unwrap();
+        assert_eq!((a.entries.len(), a.skipped), (1, 2));
+    }
+
+    #[test]
+    fn accepts_the_candidate_limit_and_rejects_one_more() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        // Los omitidos también cuentan como candidatos. El .txt no.
+        symlink("ausente", p.join("enlace.desktop")).unwrap();
+        fs::write(p.join("nota.txt"), "test").unwrap();
+        for i in 1..MAX_FILES {
+            fs::write(p.join(format!("{i}.desktop")), "test").unwrap();
+        }
+        let s = Session::default();
+        let a = collect(&s, p).unwrap();
+        assert_eq!((a.entries.len(), a.skipped), (MAX_FILES - 1, 1));
+        fs::write(p.join("sobra.desktop"), "test").unwrap();
+        assert!(collect(&s, p).is_err());
     }
 }
