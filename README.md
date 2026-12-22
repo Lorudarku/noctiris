@@ -2,6 +2,8 @@
 
 ¿Qué entradas de inicio de sesión han cambiado desde que abrí la aplicación? Vigía compara configuraciones locales de usuario. No ejecuta entradas, no modifica el inicio y no clasifica software como malicioso. La referencia desaparece al cerrar la aplicación.
 
+[Hoja de ruta](ROADMAP.md) · [Funcionalidades](docs/funcionalidades.md)
+
 ## Probar la demo
 
 Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una alta, una modificación y una retirada. Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
@@ -67,7 +69,7 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 ## Empezar juntos
 
-Revisad PLAN.md para los dos primeros tickets y sus prompts, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. Acordad nombre y licencia antes de publicar. Se incluye Apache-2.0 como propuesta en LICENSE.
+Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. Acordad nombre y licencia antes de publicar. Se incluye Apache-2.0 como propuesta en LICENSE.
 
 Para empezar en otro equipo:
 
