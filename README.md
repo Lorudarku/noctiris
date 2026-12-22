@@ -35,7 +35,7 @@ cargo build -p vigia
 cargo run -p vigia
 ```
 
-El primer responsable que valide las dependencias debe añadir el Cargo.lock generado en la raíz al repositorio para compartir la resolución. Para evitar cambios involuntarios después de ese commit, podéis añadir --locked a los comandos de Cargo de CI. Este paquete de partida no incluye un archivo de bloqueo resuelto.
+Cargo.lock está en el repositorio para que todos compiléis las mismas versiones. La CI usa `--locked` y falla si Cargo.toml cambia sin actualizar ese archivo. Si añadís o actualizáis una dependencia, incluid el Cargo.lock resultante en el mismo commit.
 
 Comprobad el distintivo **Windows · Run** o **Linux · XDG**. Si veis Demo, la interfaz no está conectada a Rust. Pulsad **Volver a leer** sin cambiar nada y comprobad que los contadores de cambios siguen en cero cuando la fuente no cambia. Un listado vacío puede ser correcto. Para los casos de prueba de cambio, usad la demo y las pruebas con datos temporales.
 
@@ -69,15 +69,12 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 Revisad PLAN.md para los dos primeros tickets y sus prompts, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. Acordad nombre y licencia antes de publicar. Se incluye Apache-2.0 como propuesta en LICENSE.
 
-Uno de los dos crea un repositorio vacío en vuestra organización y sustituye ORGANIZACION por el nombre real en los comandos. Después de revisar archivos y generar Cargo.lock:
+Para empezar en otro equipo:
 
 ```sh
-git init -b main
-git add .
-git status
-git commit -m "Iniciar Vigía con lectores para Windows y Linux"
-git remote add origin https://github.com/ORGANIZACION/vigia.git
-git push -u origin main
+git clone https://github.com/Lorudarku/vigia.git
+cd vigia
+git switch -c feat/nombre-de-la-tarea
 ```
 
-El compañero clona el repositorio. Cada uno trabaja en una rama propia y abre una pull request que revisa el otro. Si ya tenéis un repositorio del primer prototipo, integrad esta versión en una rama conservando vuestro historial y cambios. El antiguo archivo src-tauri/src/startup.rs queda sustituido por la biblioteca.
+Cada uno trabaja en una rama propia y abre una pull request que revisa el otro.
