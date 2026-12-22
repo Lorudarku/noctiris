@@ -1,0 +1,13 @@
+/src-tauri/target/
+/src-tauri/gen/
+*.log
+.env
+.env.*
+!.env.example
+/local/
+/captures/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/target/

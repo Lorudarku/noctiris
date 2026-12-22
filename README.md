@@ -1,0 +1,83 @@
+# Vigía 0.2 · Prototipo para Windows y Linux
+
+¿Qué entradas de inicio de sesión han cambiado desde que abrí la aplicación? Vigía compara configuraciones locales de usuario. No ejecuta entradas, no modifica el inicio y no clasifica software como malicioso. La referencia desaparece al cerrar la aplicación.
+
+## Probar la demo
+
+Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una alta, una modificación y una retirada. Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
+
+## Desarrollo
+
+Se necesita Rust estable con Cargo. Las pruebas de interfaz utilizan Node.js 24 sin paquetes de npm. Las dependencias se descargan en la primera compilación. Para probar únicamente el núcleo ejecutad `cargo test -p vigia-core` desde la raíz. El núcleo no necesita WebKit ni WebView2.
+
+### Windows
+
+Seguid los [requisitos de Tauri](https://v2.tauri.app/start/prerequisites/#windows). Instalad Microsoft C++ Build Tools con la carga de trabajo de escritorio con C++, el SDK de Windows, WebView2 y la cadena estable MSVC de Rust. Reiniciad la terminal y verificad `rustc -Vv` y `cargo -V`.
+
+### Arch Linux
+
+Usad un escritorio gráfico y el entorno de Rust que ya tengáis. Si no tenéis Rust, podéis instalar el paquete rust de Arch o seguir [rustup](https://rustup.rs/). No hace falta instalar ambos. En un sistema actualizado, los paquetes gráficos y de compilación se pueden instalar así:
+
+```bash
+sudo pacman -S --needed base-devel webkit2gtk-4.1 curl wget file openssl appmenu-gtk-module libappindicator librsvg xdotool
+```
+
+Consultad [Tauri en Linux](https://v2.tauri.app/start/prerequisites/#linux) y [libappindicator en Arch](https://archlinux.org/packages/extra/x86_64/libappindicator/) para los nombres actuales. Ejecutad el desarrollo y la app con la cuenta normal. La CI usa Arch en un contenedor que compila sin abrir una ventana. Comprobad manualmente el funcionamiento con vuestro escritorio real.
+
+### Comandos comunes
+
+Desde la carpeta con Cargo.toml, en PowerShell o en Bash:
+
+```sh
+node --test tests/compare.test.cjs tests/ui.test.cjs
+cargo test -p vigia-core
+cargo build -p vigia
+cargo run -p vigia
+```
+
+El primer responsable que valide las dependencias debe añadir el Cargo.lock generado en la raíz al repositorio para compartir la resolución. Para evitar cambios involuntarios después de ese commit, podéis añadir --locked a los comandos de Cargo de CI. Este paquete de partida no incluye un archivo de bloqueo resuelto.
+
+Comprobad el distintivo **Windows · Run** o **Linux · XDG**. Si veis Demo, la interfaz no está conectada a Rust. Pulsad **Volver a leer** sin cambiar nada y comprobad que los contadores de cambios siguen en cero cuando la fuente no cambia. Un listado vacío puede ser correcto. Para los casos de prueba de cambio, usad la demo y las pruebas con datos temporales.
+
+## Arquitectura
+
+| Componente | Responsabilidad |
+| --- | --- |
+| crates/vigia-core/src/lib.rs | Contrato Rust, sesión y etiquetas temporales |
+| crates/vigia-core/src/windows.rs | Lectura del registro de usuario |
+| crates/vigia-core/src/linux.rs | Inventario XDG de usuario |
+| src-tauri/ | Ventana y operación snapshot |
+| ui/ | Presentación y comparación, con demo local |
+| tests/ | Comparador y DOM simulado |
+| .github/workflows/check.yml | Pruebas JavaScript y compilación en Windows, Ubuntu y Arch |
+
+### Contrato y límites de la versión
+
+La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
+
+```json
+{"source":"linux-xdg","entries":[{"name":"Faro.desktop","revision":"0000000000000001"}],"skipped":0}
+```
+
+- **windows-run** lee los valores con nombre de `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`. Omite el valor predeterminado sin nombre. No cubre otras claves, servicios, tareas ni el estado de habilitación. El comparador usa minúsculas JavaScript, una aproximación para Windows que puede diferir en nombres Unicode. [Referencia de Microsoft](https://learn.microsoft.com/windows/win32/setupapi/run-and-runonce-registry-keys).
+- **linux-xdg** examina archivos regulares .desktop en `$XDG_CONFIG_HOME/autostart`, con `~/.config/autostart` como alternativa si la variable falta, está vacía o es relativa. Compara los bytes completos y distingue mayúsculas. Cuenta como omitidos los enlaces de archivo, entradas no regulares, nombres no UTF-8 y archivos de más de 256 KiB. Rechaza directorios de autoinicio enlazados y más de 1024 candidatos. No interpreta Hidden, OnlyShowIn ni Exec. Quedan fuera las entradas globales, systemd y configuraciones específicas del escritorio. [XDG Autostart](https://specifications.freedesktop.org/autostart/latest/) y [directorios XDG](https://specifications.freedesktop.org/basedir/latest/).
+- Si falta la fuente se devuelve una lista vacía. Un error de lectura descarta la captura y conserva la anterior. Una entrada omitida que antes se leía puede figurar como retirada. El panel advierte de las omisiones. Los nombres pueden contener información personal, así que usad la demo en capturas públicas.
+- La etiqueta revision incluye el tipo y contenido y solo tiene sentido en la misma sesión. Puede haber colisiones. No es una prueba de integridad. La interfaz no recibe el contenido de los archivos ni los argumentos de los programas.
+- No se incluyen telemetría propia, IA en ejecución ni almacenamiento de inventarios. La compilación, las dependencias y las herramientas de desarrollo son externas a esta garantía de alcance del prototipo.
+
+## Empezar juntos
+
+Revisad PLAN.md para los dos primeros tickets y sus prompts, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. Acordad nombre y licencia antes de publicar. Se incluye Apache-2.0 como propuesta en LICENSE.
+
+Uno de los dos crea un repositorio vacío en vuestra organización y sustituye ORGANIZACION por el nombre real en los comandos. Después de revisar archivos y generar Cargo.lock:
+
+```sh
+git init -b main
+git add .
+git status
+git commit -m "Iniciar Vigía con lectores para Windows y Linux"
+git remote add origin https://github.com/ORGANIZACION/vigia.git
+git push -u origin main
+```
+
+El compañero clona el repositorio. Cada uno trabaja en una rama propia y abre una pull request que revisa el otro. Si ya tenéis un repositorio del primer prototipo, integrad esta versión en una rama conservando vuestro historial y cambios. El antiguo archivo src-tauri/src/startup.rs queda sustituido por la biblioteca.
