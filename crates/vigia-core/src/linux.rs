@@ -72,6 +72,7 @@ mod tests {
     use std::ffi::OsString;
     use std::os::unix::ffi::OsStringExt;
     use std::os::unix::fs::symlink;
+    use std::process::Command;
     use tempfile::tempdir;
 
     fn revision<'a>(snapshot: &'a Snapshot, name: &str) -> &'a str {
@@ -194,5 +195,35 @@ mod tests {
         assert_eq!((b.entries.len(), b.skipped), (2, 0));
         assert_eq!(revision(&a, "Faro.desktop"), revision(&b, "Faro.desktop"));
         assert_ne!(revision(&a, "faro.desktop"), revision(&b, "faro.desktop"));
+    }
+
+    #[test]
+    fn skips_and_counts_directories_and_pipes() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        fs::create_dir(p.join("carpeta.desktop")).unwrap();
+        let mut mkfifo = Command::new("mkfifo");
+        let status = mkfifo.arg(p.join("tuberia.desktop")).status().unwrap();
+        assert!(status.success());
+        fs::write(p.join("Faro.desktop"), "test").unwrap();
+        let a = collect(&Session::default(), p).unwrap();
+        assert_eq!((a.entries.len(), a.skipped), (1, 2));
+    }
+
+    #[test]
+    fn accepts_the_candidate_limit_and_rejects_one_more() {
+        let d = tempdir().unwrap();
+        let p = d.path();
+        // Los omitidos también cuentan como candidatos. El .txt no.
+        symlink("ausente", p.join("enlace.desktop")).unwrap();
+        fs::write(p.join("nota.txt"), "test").unwrap();
+        for i in 1..MAX_FILES {
+            fs::write(p.join(format!("{i}.desktop")), "test").unwrap();
+        }
+        let s = Session::default();
+        let a = collect(&s, p).unwrap();
+        assert_eq!((a.entries.len(), a.skipped), (MAX_FILES - 1, 1));
+        fs::write(p.join("sobra.desktop"), "test").unwrap();
+        assert!(collect(&s, p).is_err());
     }
 }

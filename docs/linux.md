@@ -6,7 +6,7 @@ Qué entradas incluye el inventario `linux-xdg`, cuáles omite y qué no se pued
 
 ## Qué directorio se lee
 
-`$XDG_CONFIG_HOME/autostart` si la variable contiene una ruta absoluta. Si falta, está vacía o es relativa, `~/.config/autostart`. No se recorren subdirectorios.
+`$XDG_CONFIG_HOME/autostart` si la variable contiene una ruta absoluta. Si falta, está vacía o es relativa, `$HOME/.config/autostart`. Si `HOME` tampoco contiene una ruta absoluta, la lectura falla. No se recorren subdirectorios.
 
 ## Qué ocurre con cada archivo
 
@@ -25,7 +25,12 @@ La extensión distingue mayúsculas: `Faro.DESKTOP` queda fuera del alcance. El 
 
 - **Vacía.** Si el directorio no existe o no contiene archivos `.desktop`, la captura es válida y no tiene entradas.
 - **Parcial.** Si `skipped` es mayor que cero, falta información. Una entrada que antes se leía y ahora se omite puede figurar como retirada. La ficha F03 de [funcionalidades](funcionalidades.md) propone corregirlo.
-- **Fallida.** Se descarta la captura completa y se devuelve un error si el directorio de autoinicio es un enlace o no es un directorio, si hay más de 1024 candidatos `.desktop` o si falla la lectura de alguno, por ejemplo por permisos.
+- **Fallida.** Se descarta la captura completa y se devuelve un error en cualquiera de estos casos:
+  - Ni `XDG_CONFIG_HOME` ni `HOME` contienen una ruta absoluta.
+  - El directorio de autoinicio no se puede consultar o listar, por ejemplo por permisos.
+  - El directorio de autoinicio es un enlace simbólico o no es un directorio.
+  - Hay más de 1024 candidatos `.desktop`, contando los omitidos.
+  - Falla la lectura de alguno de los archivos, por ejemplo por permisos.
 
 ## Archivos desactivados
 
@@ -46,9 +51,11 @@ Consecuencias al comparar dentro de una sesión:
 
 ## Enlaces
 
-No se sigue ningún enlace dentro del directorio de autoinicio, para no leer archivos situados fuera de él. Tampoco se admite que el propio `autostart` sea un enlace. Quien gestione su configuración con enlaces simbólicos verá esas entradas como omitidas o, si el enlace es el directorio, un error de lectura.
+No se sigue ningún enlace simbólico dentro del directorio de autoinicio. Tampoco se admite que el propio `autostart` sea un enlace simbólico. Quien gestione su configuración con enlaces simbólicos verá esas entradas como omitidas o, si el enlace es el directorio, un error de lectura.
 
-Los directorios superiores sí pueden ser enlaces. La configuración base del usuario se considera de confianza y no hay protección frente a otro proceso local que sustituya directorios durante la lectura.
+Un enlace físico `.desktop` es un archivo regular a todos los efectos: se lee y figura en el inventario, aunque el mismo contenido tenga otro nombre fuera del directorio.
+
+Los directorios superiores sí pueden ser enlaces simbólicos. La configuración base del usuario se considera de confianza y no hay protección frente a otro proceso local que sustituya directorios durante la lectura.
 
 ## Qué no cubre
 
@@ -71,7 +78,9 @@ Las pruebas crean archivos ficticios en directorios temporales. No leen `~/.conf
 | Nombres no UTF-8 y contador | `skips_and_counts_non_utf8_desktop_names` |
 | `Hidden=true` figura sin estado de ejecución | `hidden_entries_are_listed_without_claiming_they_run` |
 | Cambio de contenido y mayúsculas | `a_change_only_affects_the_entry_with_the_same_case` |
-| Enlaces, archivos retirados y otras extensiones | `tracks_files_and_never_opens_links` |
+| Directorios y tuberías con extensión `.desktop` | `skips_and_counts_directories_and_pipes` |
+| Máximo de 1024 candidatos | `accepts_the_candidate_limit_and_rejects_one_more` |
+| Enlaces simbólicos, archivos retirados y otras extensiones | `tracks_files_and_never_opens_links` |
 | Directorio ausente, no válido o enlazado | `missing_directory_is_empty_but_invalid_path_is_an_error` |
 | Resolución de la ruta XDG | `xdg_paths` |
 
