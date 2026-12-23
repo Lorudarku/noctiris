@@ -12,9 +12,14 @@
 <header><div class="frame bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="5" fill="currentColor"/><path d="M16 16L28 4" stroke="currentColor" stroke-width="2.5"/></svg>Noctiris</div><span id="mode">Iniciando…</span></div></header>
 <main class="frame">
 <section class="head"><div><h1>Inicio de sesión</h1><p id="subtitle"></p></div>
-<div class="actions"><button id="reset" hidden>Reiniciar</button><button id="scan" disabled>Comparar</button></div></section>
+<div class="actions"><button id="reset" aria-describedby="reference-note" hidden>Reiniciar</button><button id="scan" disabled>Comparar</button></div></section>
 <div id="message" role="status"></div>
 <p id="coverage" hidden></p>
+<section id="context" class="context" hidden>
+<div><h2>Qué se ha leído</h2><p id="origin"></p></div>
+<div><h2>Referencia</h2><strong id="reference-time"></strong><p id="reference-note"></p></div>
+<div><h2>Última lectura válida</h2><strong id="read-time"></strong></div>
+</section>
 <div class="stats">
 <div><span>En la última lectura</span><strong id="current">–</strong></div>
 <div><span>Nuevas</span><strong id="added">–</strong></div>
