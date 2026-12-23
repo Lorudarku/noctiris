@@ -69,7 +69,7 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 ## Empezar juntos
 
-Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. Acordad nombre y licencia antes de publicar. Se incluye Apache-2.0 como propuesta en LICENSE.
+Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. El nombre sigue siendo provisional y se acuerda en la [incidencia 6](https://github.com/Lorudarku/vigia/issues/6).
 
 Para empezar en otro equipo:
 
@@ -80,3 +80,9 @@ git switch -c feat/nombre-de-la-tarea
 ```
 
 Cada uno trabaja en una rama propia y abre una pull request que revisa el otro.
+
+## Licencia
+
+Vigía es software libre. Podéis usarlo, estudiarlo, modificarlo y redistribuirlo según los términos de la Licencia Pública General de GNU (GPL), en su versión 3 o, a vuestra elección, en cualquier versión posterior. Quien distribuya una versión modificada debe ofrecer su código fuente con la misma licencia. Se distribuye sin ninguna garantía. El texto completo está en [LICENSE](LICENSE) y el identificador SPDX es `GPL-3.0-or-later`.
+
+El código publicado antes de este cambio se ofreció con Apache-2.0 y se puede seguir usando con esa licencia.
