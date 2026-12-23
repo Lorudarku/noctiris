@@ -43,7 +43,7 @@ function summary() {
 function coverage(skipped) {
   const texts = [];
   if (compared && skipped) {
-    texts.push('Esta lectura ha omitido '+files(skipped)+'. Si falta una entrada, puede que se haya retirado o que no se haya podido leer.');
+    texts.push('La última lectura válida omitió '+files(skipped)+'. Si falta una entrada, puede que se haya retirado o que no se haya podido leer.');
   }
   if (reference.skipped) {
     texts.push('La referencia omitió '+files(reference.skipped)+'. Si aparece una entrada, puede que ya estuviera. ' +

@@ -41,7 +41,7 @@ test('demo, filtro de cambios y reinicio', async () => {
   assert.equal(ui.scan.hidden,true);
   assert.deepEqual(counters(ui),{current:3,added:1,changed:1,removed:0,unsure:2});
   assert.deepEqual(tags(ui),['Nueva','Modificada','Ausencia por confirmar','Ausencia por confirmar']);
-  assert.match(ui.coverage.textContent,/ha omitido 1 archivo\./);
+  assert.match(ui.coverage.textContent,/última lectura válida omitió 1 archivo\./);
   await ui.reset.onclick();
   assert.equal(ui.scan.hidden,false);
   assert.equal(ui.coverage.hidden,true);
@@ -119,13 +119,14 @@ test('los cinco casos de F03 en la lista, los contadores, el mensaje y el filtro
   assert.deepEqual(counters(ui),doubtful);
   assert.deepEqual(tags(ui),['Ausencia por confirmar']);
   assert.match(ui.message.textContent,/^No hay cambios confirmados .* Hay 1 por confirmar\.$/);
-  assert.match(ui.coverage.textContent,/^Esta lectura ha omitido 1 archivo\./);
+  assert.match(ui.coverage.textContent,/^La última lectura válida omitió 1 archivo\./);
 
   // Un fallo no se confunde con una omisión y conserva el resultado.
   await ui.scan.onclick();
   assert.equal(ui.message.className,'error');
   assert.match(ui.message.textContent,/^No se pudo leer/);
   assert.deepEqual(counters(ui),doubtful);
+  assert.match(ui.coverage.textContent,/^La última lectura válida omitió 1 archivo\./);
   assert.deepEqual(tags(ui),['Ausencia por confirmar']);
 
   // Una lectura completa resuelve la duda.
@@ -152,5 +153,5 @@ test('el mensaje separa los cambios confirmados de los dudosos', async () => {
   const ui = await load(async () => queue.shift());
   await ui.scan.onclick();
   assert.equal(ui.message.textContent,'Hay 1 cambio confirmado respecto a la referencia y 2 por confirmar.');
-  assert.match(ui.coverage.textContent,/ha omitido 3 archivos\./);
+  assert.match(ui.coverage.textContent,/omitió 3 archivos\./);
 });
