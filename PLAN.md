@@ -2,7 +2,7 @@
 
 ## Primera sesión conjunta
 
-1. Acordad nombre y licencia antes de publicar. El borrador usa Apache-2.0. Elegid una organización con ambos como responsables.
+1. Acordad el nombre antes de publicar. La licencia acordada es GPL-3.0-or-later. Elegid una organización con ambos como responsables.
 2. Partid del mismo commit. Uno genera Cargo.lock en la raíz y lo incluye en Git tras revisar las dependencias. El otro actualiza su copia antes de abrir ramas.
 3. Ejecutad la demo, las pruebas y la aplicación nativa. Si falla la compilación, anotad el primer error, el SO y la versión de Rust. Eliminad nombres de usuario y rutas privadas del informe.
 4. Acordad qué significa «cambio». La versión actual compara bytes de configuración, incluso comentarios en Linux. Una modificación puede ser legítima.
