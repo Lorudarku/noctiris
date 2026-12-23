@@ -1,6 +1,6 @@
-# Vigía · Hoja de ruta
+# Noctiris · Hoja de ruta
 
-Vigía ayuda a entender qué ha cambiado en un equipo Windows o Linux. La primera pregunta es «¿qué ha cambiado en mi configuración de inicio desde que abrí la aplicación?».
+Noctiris ayuda a entender qué ha cambiado en un equipo Windows o Linux. La primera pregunta es «¿qué ha cambiado en mi configuración de inicio desde que abrí la aplicación?».
 
 **Base de trabajo** · El prototipo 0.2 compara dos lecturas durante una sesión. El siguiente paso es validar ambos sistemas. Las versiones posteriores son propuestas revisables. El estado de las tareas se consulta en GitHub Projects.
 

@@ -1,8 +1,8 @@
 # Lector de Windows
 
-[Contrato del prototipo](../README.md#contrato-y-límites-de-la-versión) · [Funcionalidades](funcionalidades.md) · [Código](../crates/vigia-core/src/windows.rs)
+[Contrato del prototipo](../README.md#contrato-y-límites-de-la-versión) · [Funcionalidades](funcionalidades.md) · [Código](../crates/noctiris-core/src/windows.rs)
 
-Vigía lee los valores con nombre de `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`. Abre la clave solo con permiso de consulta (`KEY_QUERY_VALUE`). No la crea, no la modifica y no ejecuta las entradas.
+Noctiris lee los valores con nombre de `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`. Abre la clave solo con permiso de consulta (`KEY_QUERY_VALUE`). No la crea, no la modifica y no ejecuta las entradas.
 
 ## Cómo se interpreta cada resultado
 
@@ -27,7 +27,7 @@ El nombre del valor sí se muestra y puede contener información personal. Usad 
 Las pruebas simulan la apertura de la clave y sus valores con datos ficticios. No abren el registro. Desde la raíz del repositorio, en Windows:
 
 ```sh
-cargo test --locked -p vigia-core
+cargo test --locked -p noctiris-core
 ```
 
 Para ejecutar un solo caso, añadid el nombre de la prueba al final del comando.
@@ -43,14 +43,14 @@ Para ejecutar un solo caso, añadid el nombre de la prueba al final del comando.
 La prueba `read_current_user` lee el registro real y está desactivada por defecto. La CI la ejecuta en una máquina temporal. En un equipo propio, lanzadla solo con autorización de su usuario:
 
 ```sh
-cargo test --locked -p vigia-core read_current_user -- --ignored
+cargo test --locked -p noctiris-core read_current_user -- --ignored
 ```
 
 ## Validación manual
 
-Esta comprobación lee las entradas reales del usuario y se coordina en la [tarea V1](https://github.com/Lorudarku/vigia/issues/4). No hace falta modificar el registro.
+Esta comprobación lee las entradas reales del usuario y se coordina en la [tarea V1](https://github.com/Lorudarku/noctiris/issues/4). No hace falta modificar el registro.
 
-1. Ejecutad `cargo run -p vigia` y comprobad el distintivo **Windows · Run**.
+1. Ejecutad `cargo run -p noctiris` y comprobad el distintivo **Windows · Run**.
 2. Pulsad **Volver a leer** sin cambiar nada. Los contadores de cambios deben seguir en cero.
 3. Comprobad que el panel muestra nombres y estados, sin rutas ni argumentos.
 

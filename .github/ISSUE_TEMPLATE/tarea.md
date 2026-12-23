@@ -1,6 +1,6 @@
 ---
 name: Tarea de desarrollo
-about: Definir una entrega pequeña y verificable de Vigía
+about: Definir una entrega pequeña y verificable de Noctiris
 title: ''
 labels: ''
 assignees: ''

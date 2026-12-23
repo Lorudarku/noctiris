@@ -12,7 +12,7 @@ mod platform;
 #[path = "windows.rs"]
 mod platform;
 #[cfg(not(any(windows, target_os = "linux")))]
-compile_error!("Vigía 0.2 está orientado a Windows y Linux.");
+compile_error!("Noctiris 0.2 está orientado a Windows y Linux.");
 
 #[derive(Default)]
 pub struct Session(RandomState);

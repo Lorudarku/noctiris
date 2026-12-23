@@ -1,5 +1,5 @@
 [package]
-name = "vigia"
+name = "noctiris"
 version = "0.2.0"
 license = "GPL-3.0-or-later"
 edition = "2021"
@@ -11,7 +11,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
-vigia-core = { path = "../crates/vigia-core" }
+noctiris-core = { path = "../crates/noctiris-core" }
 
 [features]
 default = ["custom-protocol"]
