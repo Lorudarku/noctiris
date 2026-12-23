@@ -5,6 +5,8 @@ use winreg::{RegKey, RegValue};
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
+// Las pruebas con datos ficticios no llaman a esta función. Si cambia, hay que
+// comprobar a mano que solo pide KEY_QUERY_VALUE y que no descarta errores.
 pub(super) fn read(session: &Session) -> io::Result<Snapshot> {
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let key = present(user.open_subkey_with_flags(RUN, KEY_QUERY_VALUE))?;

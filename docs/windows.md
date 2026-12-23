@@ -59,5 +59,5 @@ Los casos de error se verifican con las pruebas sintéticas. No cambiéis los pe
 ## Limitaciones
 
 - Un nombre con Unicode no válido o un valor de un tipo que la biblioteca `winreg` no reconoce produce un error. Mientras exista, la lectura completa falla. En Linux, un nombre no UTF-8 se cuenta como omitido y el resto se lee.
-- La clave puede cambiar durante la lectura. La captura no es una imagen instantánea del registro.
+- La clave puede cambiar durante la lectura. La captura no es una imagen instantánea del registro. Si otro programa borra un valor en ese momento, otra entrada puede quedar fuera sin que haya error y aparecer como retirada hasta la siguiente lectura.
 - No se consultan otras claves de inicio, servicios, tareas programadas ni si la entrada está deshabilitada en Windows.
