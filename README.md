@@ -6,7 +6,7 @@
 
 ## Probar la demo
 
-Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una alta, una modificación y una retirada. Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
+Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una alta, una modificación y una retirada. Pulsad después **Simular archivo omitido**: la retirada y otra entrada que falta pasan a «Ausencia por confirmar». Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
 
 ## Desarrollo
 
@@ -63,7 +63,7 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 - **windows-run** lee los valores con nombre de `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`. Omite el valor predeterminado sin nombre. No cubre otras claves, servicios, tareas ni el estado de habilitación. El comparador usa minúsculas JavaScript, una aproximación para Windows que puede diferir en nombres Unicode. [Referencia de Microsoft](https://learn.microsoft.com/windows/win32/setupapi/run-and-runonce-registry-keys).
 - **linux-xdg** examina archivos regulares .desktop en `$XDG_CONFIG_HOME/autostart`, con `~/.config/autostart` como alternativa si la variable falta, está vacía o es relativa. Compara los bytes completos y distingue mayúsculas. Cuenta como omitidos los enlaces de archivo, entradas no regulares, nombres no UTF-8 y archivos de más de 256 KiB. Rechaza directorios de autoinicio enlazados y más de 1024 candidatos. No interpreta Hidden, OnlyShowIn ni Exec. Quedan fuera las entradas globales, systemd y configuraciones específicas del escritorio. [XDG Autostart](https://specifications.freedesktop.org/autostart/latest/) y [directorios XDG](https://specifications.freedesktop.org/basedir/latest/).
-- Si falta la fuente se devuelve una lista vacía. Un error de lectura descarta la captura y conserva la anterior. Una entrada omitida que antes se leía puede figurar como retirada. El panel advierte de las omisiones. Los nombres pueden contener información personal, así que usad la demo en capturas públicas.
+- Si falta la fuente se devuelve una lista vacía. Un error de lectura descarta la captura y conserva la anterior. Si una lectura omite archivos, las entradas que faltan figuran como ausencias por confirmar. Si los omitió la referencia, las que aparecen figuran como altas por confirmar. Ninguna cuenta como alta o retirada confirmada. Los nombres pueden contener información personal, así que usad la demo en capturas públicas.
 - La etiqueta revision incluye el tipo y contenido y solo tiene sentido en la misma sesión. Puede haber colisiones. No es una prueba de integridad. La interfaz no recibe el contenido de los archivos ni los argumentos de los programas.
 - No se incluyen telemetría propia, IA en ejecución ni almacenamiento de inventarios. La compilación, las dependencias y las herramientas de desarrollo son externas a esta garantía de alcance del prototipo.
 
