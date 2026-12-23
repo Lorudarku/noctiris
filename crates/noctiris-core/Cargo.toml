@@ -1,5 +1,5 @@
 [package]
-name = "vigia-core"
+name = "noctiris-core"
 version = "0.2.0"
 license = "GPL-3.0-or-later"
 edition = "2021"

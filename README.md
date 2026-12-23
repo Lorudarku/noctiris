@@ -1,6 +1,6 @@
-# Vigía 0.2 · Prototipo para Windows y Linux
+# Noctiris 0.2 · Prototipo para Windows y Linux
 
-¿Qué entradas de inicio de sesión han cambiado desde que abrí la aplicación? Vigía compara configuraciones locales de usuario. No ejecuta entradas, no modifica el inicio y no clasifica software como malicioso. La referencia desaparece al cerrar la aplicación.
+¿Qué entradas de inicio de sesión han cambiado desde que abrí la aplicación? Noctiris compara configuraciones locales de usuario. No ejecuta entradas, no modifica el inicio y no clasifica software como malicioso. La referencia desaparece al cerrar la aplicación.
 
 [Hoja de ruta](ROADMAP.md) · [Funcionalidades](docs/funcionalidades.md)
 
@@ -10,7 +10,7 @@ Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **
 
 ## Desarrollo
 
-Se necesita Rust estable con Cargo. Las pruebas de interfaz utilizan Node.js 24 sin paquetes de npm. Las dependencias se descargan en la primera compilación. Para probar únicamente el núcleo ejecutad `cargo test -p vigia-core` desde la raíz. El núcleo no necesita WebKit ni WebView2.
+Se necesita Rust estable con Cargo. Las pruebas de interfaz utilizan Node.js 24 sin paquetes de npm. Las dependencias se descargan en la primera compilación. Para probar únicamente el núcleo ejecutad `cargo test -p noctiris-core` desde la raíz. El núcleo no necesita WebKit ni WebView2.
 
 ### Windows
 
@@ -32,9 +32,9 @@ Desde la carpeta con Cargo.toml, en PowerShell o en Bash:
 
 ```sh
 node --test tests/compare.test.cjs tests/ui.test.cjs
-cargo test -p vigia-core
-cargo build -p vigia
-cargo run -p vigia
+cargo test -p noctiris-core
+cargo build -p noctiris
+cargo run -p noctiris
 ```
 
 Cargo.lock está en el repositorio para que todos compiléis las mismas versiones. La CI usa `--locked` y falla si Cargo.toml cambia sin actualizar ese archivo. Si añadís o actualizáis una dependencia, incluid el Cargo.lock resultante en el mismo commit.
@@ -45,9 +45,9 @@ Comprobad el distintivo **Windows · Run** o **Linux · XDG**. Si veis Demo, la 
 
 | Componente | Responsabilidad |
 | --- | --- |
-| crates/vigia-core/src/lib.rs | Contrato Rust, sesión y etiquetas temporales |
-| crates/vigia-core/src/windows.rs | Lectura del registro de usuario |
-| crates/vigia-core/src/linux.rs | Inventario XDG de usuario |
+| crates/noctiris-core/src/lib.rs | Contrato Rust, sesión y etiquetas temporales |
+| crates/noctiris-core/src/windows.rs | Lectura del registro de usuario |
+| crates/noctiris-core/src/linux.rs | Inventario XDG de usuario |
 | src-tauri/ | Ventana y operación snapshot |
 | ui/ | Presentación y comparación, con demo local |
 | tests/ | Comparador y DOM simulado |
@@ -69,20 +69,24 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 ## Empezar juntos
 
-Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño. El nombre sigue siendo provisional y se acuerda en la [incidencia 6](https://github.com/Lorudarku/vigia/issues/6).
+Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño.
 
 Para empezar en otro equipo:
 
 ```sh
-git clone https://github.com/Lorudarku/vigia.git
-cd vigia
+git clone https://github.com/Lorudarku/noctiris.git
+cd noctiris
 git switch -c feat/nombre-de-la-tarea
 ```
+
+El proyecto se llamó Vigía hasta diciembre de 2026. Si ya teníais una copia, actualizad su dirección con `git remote set-url origin https://github.com/Lorudarku/noctiris.git`.
 
 Cada uno trabaja en una rama propia y abre una pull request que revisa el otro.
 
 ## Licencia
 
-Vigía es software libre. Podéis usarlo, estudiarlo, modificarlo y redistribuirlo según los términos de la Licencia Pública General de GNU (GPL), en su versión 3 o, a vuestra elección, en cualquier versión posterior. Quien distribuya una versión modificada debe ofrecer su código fuente con la misma licencia. Se distribuye sin ninguna garantía. El texto completo está en [LICENSE](LICENSE) y el identificador SPDX es `GPL-3.0-or-later`.
+Copyright © 2026 Los autores de Noctiris. Son las personas que figuran en el historial de este repositorio.
+
+Noctiris es software libre. Podéis usarlo, estudiarlo, modificarlo y redistribuirlo según los términos de la Licencia Pública General de GNU (GPL), en su versión 3 o, a vuestra elección, en cualquier versión posterior. Quien distribuya una versión modificada debe ofrecer su código fuente con la misma licencia. Se distribuye sin ninguna garantía. El texto completo está en [LICENSE](LICENSE) y el identificador SPDX es `GPL-3.0-or-later`.
 
 El código publicado antes de este cambio se ofreció con Apache-2.0 y se puede seguir usando con esa licencia.
