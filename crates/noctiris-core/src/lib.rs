@@ -21,13 +21,36 @@ pub struct Session(RandomState);
 pub struct Snapshot {
     source: &'static str,
     entries: Vec<Entry>,
+    // Siempre coincide con el número de elementos de omitted.
     skipped: usize,
+    omitted: Vec<Omitted>,
 }
 
 #[derive(Serialize)]
 struct Entry {
     name: String,
     revision: String,
+}
+
+// Un archivo que está en la fuente y no se ha leído. Solo lleva el nombre, como
+// las entradas, y un motivo fijo. Sin rutas, destinos ni mensajes del sistema.
+#[derive(Serialize)]
+#[cfg_attr(windows, allow(dead_code))] // El lector de Windows no omite nada.
+struct Omitted {
+    // None si el nombre no se puede representar como texto.
+    name: Option<String>,
+    reason: Reason,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+#[cfg_attr(windows, allow(dead_code))]
+enum Reason {
+    Link,
+    NotRegular,
+    TooLarge,
+    InvalidName,
+    Denied,
 }
 
 impl Session {
@@ -44,7 +67,18 @@ impl Session {
 
 impl Snapshot {
     fn new(source: &'static str) -> Self {
-        Self { source, entries: Vec::new(), skipped: 0 }
+        Self {
+            source,
+            entries: Vec::new(),
+            skipped: 0,
+            omitted: Vec::new(),
+        }
+    }
+
+    #[cfg_attr(windows, allow(dead_code))]
+    fn omit(&mut self, name: Option<String>, reason: Reason) {
+        self.omitted.push(Omitted { name, reason });
+        self.skipped = self.omitted.len();
     }
 }
 
