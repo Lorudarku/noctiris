@@ -2,7 +2,7 @@
 
 [Contrato del prototipo](../README.md) · [Arquitectura](0001-arquitectura.md) · [Funcionalidades](funcionalidades.md)
 
-Qué entradas incluye el inventario `linux-xdg`, cuáles omite y qué no se puede deducir de él. El código está en `crates/vigia-core/src/linux.rs`.
+Qué entradas incluye el inventario `linux-xdg`, cuáles omite y qué no se puede deducir de él. El código está en `crates/noctiris-core/src/linux.rs`.
 
 ## Qué directorio se lee
 
@@ -34,7 +34,7 @@ La extensión distingue mayúsculas: `Faro.DESKTOP` queda fuera del alcance. El 
 
 ## Archivos desactivados
 
-Estar en el inventario significa que el archivo existe y se ha podido leer. No significa que se ejecute al iniciar sesión. Vigía no interpreta el contenido, así que tampoco indica si una entrada está activa.
+Estar en el inventario significa que el archivo existe y se ha podido leer. No significa que se ejecute al iniciar sesión. Noctiris no interpreta el contenido, así que tampoco indica si una entrada está activa.
 
 Según la [especificación XDG Autostart](https://specifications.freedesktop.org/autostart/latest/), un archivo presente puede no iniciarse por varios motivos:
 
@@ -67,7 +67,7 @@ Los directorios superiores sí pueden ser enlaces simbólicos. La configuración
 ## Cómo comprobarlo
 
 ```sh
-cargo test --locked -p vigia-core
+cargo test --locked -p noctiris-core
 ```
 
 Las pruebas crean archivos ficticios en directorios temporales. No leen `~/.config` ni ejecutan entradas.
@@ -86,4 +86,4 @@ Las pruebas crean archivos ficticios en directorios temporales. No leen `~/.conf
 
 La prueba de nombres no UTF-8 necesita un sistema de archivos que los admita, como ext4, Btrfs o tmpfs.
 
-La comprobación con la aplicación abierta lee el perfil real, así que la hace cada responsable en su equipo dentro de la [tarea V1](https://github.com/Lorudarku/vigia/issues/4). Al anotar el resultado, indicad el escritorio o compositor y evitad nombres de entradas y rutas.
+La comprobación con la aplicación abierta lee el perfil real, así que la hace cada responsable en su equipo dentro de la [tarea V1](https://github.com/Lorudarku/noctiris/issues/4). Al anotar el resultado, indicad el escritorio o compositor y evitad nombres de entradas y rutas.

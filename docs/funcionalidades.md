@@ -1,4 +1,4 @@
-# Funcionalidades de Vigía
+# Funcionalidades de Noctiris
 
 [Hoja de ruta](../ROADMAP.md) · [Contrato del prototipo](../README.md) · [Arquitectura](0001-arquitectura.md)
 
@@ -6,7 +6,7 @@ Cada ficha describe lo que podrá comprobar una persona. Las tareas y las person
 
 ## F01 · Consultar el inicio de sesión · 0.2
 
-**Pregunta** · ¿Qué configuraciones de inicio puede leer Vigía en mi cuenta?
+**Pregunta** · ¿Qué configuraciones de inicio puede leer Noctiris en mi cuenta?
 
 - Windows cubre los valores con nombre de Run del usuario actual. Arch Linux cubre los archivos .desktop de autoinicio XDG del usuario dentro de los límites documentados.
 - La pantalla distingue demo, Windows y Linux. Una fuente vacía, una lectura fallida y una lectura con omisiones se presentan de forma diferenciada.
@@ -50,7 +50,7 @@ Presentar dos listados con origen y cobertura por plataforma. Un proceso activo 
 
 ## F05 · Recordar una referencia · Propuesta 0.5
 
-**Pregunta** · ¿Qué ha cambiado desde la última vez que abrí Vigía?
+**Pregunta** · ¿Qué ha cambiado desde la última vez que abrí Noctiris?
 
 El usuario elige si desea guardar una referencia local, puede ver su fecha y borrarla. Antes de programarlo, documentar la comparación entre sesiones, los datos necesarios y las reglas de borrado. Las etiquetas temporales actuales no sirven para comparar sesiones distintas.
 

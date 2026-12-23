@@ -1,4 +1,4 @@
-name: Vigía
+name: Noctiris
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -30,11 +30,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
-      - run: cargo +stable test --locked -p vigia-core
+      - run: cargo +stable test --locked -p noctiris-core
       - name: Lectura en el usuario temporal de Windows
         if: runner.os == 'Windows'
-        run: cargo +stable test --locked -p vigia-core read_current_user -- --ignored
-      - run: cargo +stable build --locked -p vigia
+        run: cargo +stable test --locked -p noctiris-core read_current_user -- --ignored
+      - run: cargo +stable build --locked -p noctiris
   arch:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
@@ -45,5 +45,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cargo test --locked -p vigia-core
-      - run: cargo build --locked -p vigia
+      - run: cargo test --locked -p noctiris-core
+      - run: cargo build --locked -p noctiris
