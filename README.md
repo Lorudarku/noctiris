@@ -1,4 +1,4 @@
-# Noctiris 0.2 · Prototipo para Windows y Linux
+# Noctiris 0.3 · Prototipo para Windows y Linux
 
 ¿Qué entradas de inicio de sesión han cambiado desde que abrí la aplicación? Noctiris compara configuraciones locales de usuario. No ejecuta entradas, no modifica el inicio y no clasifica software como malicioso. La referencia desaparece al cerrar la aplicación.
 
@@ -69,7 +69,7 @@ La operación `snapshot` no recibe argumentos. Ejemplo sintético de respuesta:
 
 ## Empezar juntos
 
-Revisad PLAN.md para la primera sesión y los enlaces a las tareas del ciclo, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño.
+Revisad PLAN.md para las tareas del ciclo y la revisión de cada pull request, AGENTS.md para las reglas de trabajo y docs/0001-arquitectura.md para los compromisos de diseño.
 
 Para empezar en otro equipo:
 

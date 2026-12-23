@@ -22,7 +22,7 @@ La primera lectura válida establece la referencia. Las siguientes distinguen al
 
 **Prueba de aceptación** · En la demo, simular cambios muestra una alta, una modificación y una retirada. «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
 
-## F03 · Interpretar lecturas incompletas · Propuesta 0.3
+## F03 · Interpretar lecturas incompletas · 0.3
 
 **Pregunta** · ¿Ha desaparecido una entrada o ha dejado de ser legible?
 
@@ -71,7 +71,7 @@ El usuario elige si desea guardar una referencia local, puede ver su fecha y bor
 
 **Prueba de aceptación** · Sin activar la función, al reiniciar se parte de cero. Con la opción activa se recupera una referencia válida. Al borrarla y reabrir, deja de estar disponible. Una referencia incompatible produce una explicación y permite empezar de nuevo.
 
-## F06 · Saber qué se ha leído y cuándo · Propuesta 0.3
+## F06 · Saber qué se ha leído y cuándo · 0.3
 
 **Pregunta** · ¿Qué parte de mi equipo estoy viendo, de qué hora es y qué pasa si cierro la ventana?
 
