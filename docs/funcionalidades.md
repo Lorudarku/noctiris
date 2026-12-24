@@ -42,6 +42,7 @@ El estado de una entrada depende de las omisiones de cada lectura:
 - Cada lectura se compara con la referencia, no con la lectura anterior. Una retirada confirmada puede pasar a «por confirmar» si la lectura siguiente omite archivos.
 - Un alta por confirmar no se aclara volviendo a leer. Una referencia nueva solo ayuda si ya no omite archivos.
 - El lector de Windows nunca omite: lee todo o falla. Allí estos estados solo se ven en la demo.
+- El lector de Linux indica en `omitted` el nombre y el motivo de cada archivo omitido. El panel todavía no usa esos datos: solo cuenta cuántos son, así que no puede aclarar si una entrada que falta es la que se ha omitido.
 
 Casos que hay que comprobar:
 
