@@ -13,7 +13,7 @@ const examples = [
 ];
 const labels = {
   added:'Nueva', changed:'Modificada', removed:'Retirada', same:'Sin cambios',
-  'unsure-added':'Alta por confirmar', 'unsure-removed':'Ausencia por confirmar'
+  'unsure-added':'Quizá nueva', 'unsure-removed':'Quizá retirada'
 };
 const unsure = row => row.state.startsWith('unsure-');
 const origins = {
@@ -21,8 +21,8 @@ const origins = {
     'No se han leído los que comparten todos los usuarios ni los servicios del sistema.',
   'windows-run':'Los programas que Windows puede abrir cuando inicias sesión, según una lista del registro propia de tu usuario. ' +
     'No se han leído la carpeta Inicio, los programas que comparten todos los usuarios, las tareas programadas ni los servicios.',
-  demo:'Nada de tu equipo: estos datos son ficticios. En un equipo real, la aplicación leería los programas que Windows o Linux ' +
-    'puede abrir cuando inicias sesión con tu usuario. No leería los que comparten todos los usuarios ni los servicios del sistema.'
+  demo:'En tu equipo, la aplicación leería los programas que Windows o Linux puede abrir cuando inicias sesión con tu usuario. ' +
+    'No leería los que comparten todos los usuarios ni los servicios del sistema. Esta demo no lee nada: sus datos son ficticios.'
 };
 let reference = null;
 // Horas del reloj del equipo. Solo se muestran y no intervienen en la comparación.
@@ -40,26 +40,27 @@ function element(tag, value, className) {
   return node;
 }
 
-const files = count => count === 1 ? '1 archivo' : count+' archivos';
-
 function summary() {
   const doubts = rows.filter(unsure).length;
   const changes = rows.filter(row => row.state !== 'same').length - doubts;
-  if (!doubts) return changes === 1 ? 'Hay 1 cambio respecto a la referencia.' : 'Hay '+changes+' cambios respecto a la referencia.';
-  if (!changes) return 'No hay cambios confirmados respecto a la referencia. Hay '+doubts+' por confirmar.';
-  return 'Hay '+(changes === 1 ? '1 cambio confirmado' : changes+' cambios confirmados')+
-    ' respecto a la referencia y '+doubts+' por confirmar.';
+  const found = 'Hay '+(changes === 1 ? '1 cambio' : changes+' cambios')+' respecto a la referencia';
+  const doubtful = doubts === 1 ? '1 entrada en duda.' : doubts+' entradas en duda.';
+  if (!doubts) return found+'.';
+  return changes ? found+' y '+doubtful : 'No hay cambios claros respecto a la referencia. Hay '+doubtful;
 }
 
 // Qué implican las omisiones de la referencia y las de la última lectura.
 function coverage(skipped) {
   const texts = [];
   if (compared && skipped) {
-    texts.push('La última lectura válida omitió '+files(skipped)+'. Si falta una entrada, puede que se haya retirado o que no se haya podido leer.');
+    texts.push((skipped === 1 ? 'Ha quedado 1 archivo sin leer. Si falta una entrada, podría ser ese archivo' :
+      'Han quedado '+skipped+' archivos sin leer. Si falta una entrada, podría ser uno de ellos')+
+      ', así que todas las que faltan quedan en duda.');
   }
   if (reference.skipped) {
-    texts.push('La referencia omitió '+files(reference.skipped)+'. Si aparece una entrada, puede que ya estuviera. ' +
-      'Volver a leer no lo aclara. Tomar una referencia nueva solo ayuda si ya no omite archivos.');
+    texts.push('La referencia se tomó con '+(reference.skipped === 1 ? '1 archivo' : reference.skipped+' archivos')+' sin leer. ' +
+      'Si aparece una entrada, puede que ya estuviera. Volver a leer no lo aclara. ' +
+      'Tomar una referencia nueva solo ayuda si ya no quedan archivos sin leer.');
   }
   return texts.join(' ');
 }
@@ -95,7 +96,8 @@ function render() {
     const mark = element('span',Array.from(name)[0].toUpperCase(),'symbol');
     mark.setAttribute('aria-hidden','true');
     identity.append(mark, element('bdi',name,'name'));
-    row.append(identity,element('span',compared ? labels[state] : 'Referencia','tag '+state));
+    row.append(identity);
+    if (compared) row.append(element('span',labels[state],'tag '+state));
     list.append(row);
   }
   if (!list.childElementCount) {
@@ -125,7 +127,7 @@ async function scan(reset = false) {
     failed = false;
     byId('context').hidden = false;
     byId('origin').textContent = origins[source];
-    byId('reference-note').textContent = 'Se pierde al cerrar la ventana.' +
+    byId('reference-note').textContent = 'Es la lectura con la que se compara. Se pierde al cerrar la ventana.' +
       (first || demo ? '' : ' Si tomas una nueva, esta se sustituye y no se puede recuperar.');
     showTimes();
     if (!demo) {
@@ -147,10 +149,10 @@ async function scan(reset = false) {
       ? (demo ? 'Datos ficticios. Pulsa «Simular cambios» para ver una segunda lectura.' :
         'Referencia tomada. Vuelve a leer cuando quieras comparar con este momento.')
       : summary();
-    if (demo && step === 1) message.textContent += ' Pulsa «Simular archivo omitido» para ver qué pasa si no se puede leer todo.';
+    if (demo && step === 1) message.textContent += ' Pulsa «Simular archivo sin leer» para ver qué pasa si no se puede leer todo.';
     byId('reset').hidden = !compared;
     byId('reset').textContent = demo ? 'Reiniciar demo' : 'Tomar nueva referencia';
-    byId('scan').textContent = !demo ? 'Volver a leer' : first ? 'Simular cambios' : 'Simular archivo omitido';
+    byId('scan').textContent = !demo ? 'Volver a leer' : first ? 'Simular cambios' : 'Simular archivo sin leer';
     byId('scan').hidden = demo && step === examples.length-1;
   } catch {
     message.className = 'error';

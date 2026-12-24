@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Noctiris · Inicio de sesión</title>
+  <title>Noctiris · Programas de inicio</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="compare.js"></script>
   <script defer src="app.js"></script>
@@ -11,26 +11,29 @@
 <body>
 <header><div class="frame bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="5" fill="currentColor"/><path d="M16 16L28 4" stroke="currentColor" stroke-width="2.5"/></svg>Noctiris</div><span id="mode">Iniciando…</span></div></header>
 <main class="frame">
-<section class="head"><div><h1>Inicio de sesión</h1><p id="subtitle"></p></div>
+<section class="head"><div><h1>Programas que pueden abrirse al iniciar sesión</h1><p id="subtitle"></p></div>
 <div class="actions"><button id="reset" aria-describedby="reference-note" hidden>Reiniciar</button><button id="scan" disabled>Comparar</button></div></section>
 <div id="message" role="status"></div>
 <p id="coverage" hidden></p>
 <section id="context" class="context" hidden>
 <div><h2>Qué se ha leído</h2><p id="origin"></p></div>
-<div><h2>Referencia</h2><strong id="reference-time"></strong><p id="reference-note"></p></div>
-<div><h2>Última lectura válida</h2><strong id="read-time"></strong></div>
+<div><h2>Cuándo se tomó la referencia</h2><strong id="reference-time"></strong><p id="reference-note"></p></div>
+<div><h2>Cuándo se leyeron los datos</h2><strong id="read-time"></strong></div>
 </section>
 <div class="stats">
-<div><span>En la última lectura</span><strong id="current">–</strong></div>
+<div><span>Leídas</span><strong id="current">–</strong></div>
 <div><span>Nuevas</span><strong id="added">–</strong></div>
 <div><span>Modificadas</span><strong id="changed">–</strong></div>
 <div><span>Retiradas</span><strong id="removed">–</strong></div>
-<div><span>Por confirmar</span><strong id="unsure">–</strong></div>
+<div><span>En duda</span><strong id="unsure">–</strong></div>
 </div>
 <section class="panel">
-<div class="bar"><h2>Entradas del usuario</h2><label><input id="filter" type="checkbox"> Solo cambios</label></div>
+<div class="bar"><div><h2>Lista de entradas</h2><p>Las leídas y las que faltan respecto a la referencia.</p></div><label><input id="filter" type="checkbox"> Solo cambios</label></div>
 <div id="list"></div></section>
 <aside><h2>¿Qué significa un cambio?</h2>
+<p>«Modificada»: algo de la entrada es distinto. Noctiris no muestra qué ha cambiado.</p>
+<p>«Retirada»: estaba en la referencia y ya no está. No indica que el programa se haya desinstalado. Noctiris no quita nada.</p>
+<p>«Quizá nueva» y «Quizá retirada»: ha quedado algún archivo sin leer y no se puede saber.</p>
 <p>Una actualización puede modificar una entrada. Si no reconoces el nombre, revisa las aplicaciones instaladas recientemente y consulta la configuración de inicio de tu escritorio antes de decidir qué hacer.</p>
 <p><span id="scope">Noctiris compara entradas de inicio de sesión.</span> Una entrada aquí no confirma que el programa se haya ejecutado ni que sea peligroso.</p></aside>
 <footer>NOCTIRIS &nbsp; / &nbsp; 0.2 &nbsp; · &nbsp; Solo lectura &nbsp; · &nbsp; Referencia en memoria hasta cerrar la ventana</footer>

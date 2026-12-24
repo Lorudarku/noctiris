@@ -24,7 +24,7 @@ La extensión distingue mayúsculas: `Faro.DESKTOP` queda fuera del alcance. El 
 ## Lectura vacía, parcial y fallida
 
 - **Vacía.** Si el directorio no existe o no contiene archivos `.desktop`, la captura es válida y no tiene entradas.
-- **Parcial.** Si `skipped` es mayor que cero, falta información. El panel no da por retirada una entrada que falta: la muestra como ausencia por confirmar. Si los omitió la referencia, las entradas que aparecen quedan como altas por confirmar. La ficha F03 de [funcionalidades](funcionalidades.md) describe cada caso.
+- **Parcial.** Si `skipped` es mayor que cero, falta información. El panel no da por retirada una entrada que falta: la muestra como «Quizá retirada». Si los omitió la referencia, las entradas que aparecen quedan como «Quizá nueva». La ficha F03 de [funcionalidades](funcionalidades.md) describe cada caso.
 - **Fallida.** Se descarta la captura completa y se devuelve un error en cualquiera de estos casos:
   - Ni `XDG_CONFIG_HOME` ni `HOME` contienen una ruta absoluta.
   - El directorio de autoinicio no se puede consultar o listar, por ejemplo por permisos.

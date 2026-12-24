@@ -8,7 +8,8 @@ header{background:var(--ink);color:white;padding:16px 0}
 .brand{font-size:23px;font-weight:650;letter-spacing:-.8px}
 svg{color:#8ce7c8}
 #mode{color:#acf6d9;font-size:14px}
-.head{margin:32px 0 16px;flex-wrap:wrap}
+.head{margin:32px 0 16px;flex-wrap:wrap;align-items:flex-start}
+.head>:first-child{flex:1 1 16rem}
 h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px;line-height:1.2}
 p{color:var(--muted);font-size:15px;margin-top:7px}
 button{padding:10px 16px;border-radius:8px;background:var(--green);font:inherit;font-weight:600;cursor:pointer;border:none;color:white;font-size:15px}

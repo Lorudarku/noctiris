@@ -39,6 +39,8 @@ const tags = ui => ui.list.children.map(row => row.children[1].textContent);
 test('demo, filtro de cambios y reinicio', async () => {
   const ui = await load();
   assert.equal(ui.current.textContent,4);
+  // En la referencia no hay nada que comparar, así que las filas no llevan etiqueta.
+  assert.ok(ui.list.children.every(row => row.childElementCount === 1));
   await ui.scan.onclick();
   for (const id of ['added','changed','removed']) assert.equal(ui[id].textContent,1);
   ui.filter.checked = true;
@@ -47,12 +49,12 @@ test('demo, filtro de cambios y reinicio', async () => {
   assert.equal(ui.unsure.textContent,0);
   assert.equal(ui.coverage.hidden,true);
   assert.equal(ui.scan.hidden,false);
-  // El segundo paso omite un archivo. La retirada anterior deja de estar confirmada.
+  // El segundo paso omite un archivo. La retirada anterior pasa a estar en duda.
   await ui.scan.onclick();
   assert.equal(ui.scan.hidden,true);
   assert.deepEqual(counters(ui),{current:3,added:1,changed:1,removed:0,unsure:2});
-  assert.deepEqual(tags(ui),['Nueva','Modificada','Ausencia por confirmar','Ausencia por confirmar']);
-  assert.match(ui.coverage.textContent,/última lectura válida omitió 1 archivo\./);
+  assert.deepEqual(tags(ui),['Nueva','Modificada','Quizá retirada','Quizá retirada']);
+  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\..* quedan en duda\.$/);
   await ui.reset.onclick();
   assert.equal(ui.scan.hidden,false);
   assert.equal(ui.coverage.hidden,true);
@@ -118,27 +120,27 @@ test('los cinco casos de F03 en la lista, los contadores, el mensaje y el filtro
   const ui = await load(async () => queue.shift());
   ui.filter.checked = true;
 
-  // Lectura completa: la retirada está confirmada.
+  // Lectura completa: la retirada es clara.
   await ui.scan.onclick();
   assert.deepEqual(counters(ui),{current:1,added:0,changed:0,removed:1,unsure:0});
   assert.deepEqual(tags(ui),['Retirada']);
   assert.equal(ui.message.textContent,'Hay 1 cambio respecto a la referencia.');
 
-  // La lectura omite un archivo: la misma ausencia queda por confirmar.
+  // La lectura omite un archivo: la misma ausencia queda en duda.
   const doubtful = {current:1,added:0,changed:0,removed:0,unsure:1};
   await ui.scan.onclick();
   assert.deepEqual(counters(ui),doubtful);
-  assert.deepEqual(tags(ui),['Ausencia por confirmar']);
-  assert.match(ui.message.textContent,/^No hay cambios confirmados .* Hay 1 por confirmar\.$/);
-  assert.match(ui.coverage.textContent,/^La última lectura válida omitió 1 archivo\./);
+  assert.deepEqual(tags(ui),['Quizá retirada']);
+  assert.match(ui.message.textContent,/^No hay cambios claros .* Hay 1 entrada en duda\.$/);
+  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\./);
 
   // Un fallo no se confunde con una omisión y conserva el resultado.
   await ui.scan.onclick();
   assert.equal(ui.message.className,'error');
   assert.match(ui.message.textContent,/^No se pudo leer/);
   assert.deepEqual(counters(ui),doubtful);
-  assert.match(ui.coverage.textContent,/^La última lectura válida omitió 1 archivo\./);
-  assert.deepEqual(tags(ui),['Ausencia por confirmar']);
+  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\./);
+  assert.deepEqual(tags(ui),['Quizá retirada']);
 
   // Una lectura completa resuelve la duda.
   await ui.scan.onclick();
@@ -148,14 +150,14 @@ test('los cinco casos de F03 en la lista, los contadores, el mensaje y el filtro
   // Con una referencia incompleta, la duda está en las altas.
   await ui.reset.onclick();
   assert.equal(ui.coverage.hidden,false);
-  assert.match(ui.coverage.textContent,/^La referencia omitió 1 archivo\./);
+  assert.match(ui.coverage.textContent,/^La referencia se tomó con 1 archivo sin leer\./);
   ui.filter.checked = true;
   await ui.scan.onclick();
   assert.deepEqual(counters(ui),{current:2,added:0,changed:0,removed:0,unsure:1});
-  assert.deepEqual(tags(ui),['Alta por confirmar']);
-  assert.match(ui.coverage.textContent,/Tomar una referencia nueva solo ayuda si ya no omite archivos/);
+  assert.deepEqual(tags(ui),['Quizá nueva']);
+  assert.match(ui.coverage.textContent,/Tomar una referencia nueva solo ayuda si ya no quedan archivos sin leer/);
 });
-test('el mensaje separa los cambios confirmados de los dudosos', async () => {
+test('el mensaje separa los cambios claros de las entradas en duda', async () => {
   const entry = (name, revision) => ({name:name+'.desktop',revision});
   const queue = [
     {source:'linux-xdg', entries:[entry('Atlas','1'),entry('Brisa','1'),entry('Faro','1')], skipped:0},
@@ -163,8 +165,8 @@ test('el mensaje separa los cambios confirmados de los dudosos', async () => {
   ];
   const ui = await load(async () => queue.shift());
   await ui.scan.onclick();
-  assert.equal(ui.message.textContent,'Hay 1 cambio confirmado respecto a la referencia y 2 por confirmar.');
-  assert.match(ui.coverage.textContent,/omitió 3 archivos\./);
+  assert.equal(ui.message.textContent,'Hay 1 cambio respecto a la referencia y 2 entradas en duda.');
+  assert.match(ui.coverage.textContent,/^Han quedado 3 archivos sin leer\./);
 });
 test('muestra la hora de la referencia y la de la última lectura válida', async () => {
   const clock = fakeClock(2026,11,23,10,32);
@@ -229,7 +231,7 @@ test('explica el origen y no lo anticipa si falla la primera lectura', async () 
 });
 test('la demo avisa de que es ficticia y dice qué leería la aplicación', async () => {
   const ui = await load();
-  assert.match(ui.origin.textContent,/ficticios.*equipo real.*leería/);
+  assert.match(ui.origin.textContent,/^En tu equipo, la aplicación leería .* Esta demo no lee nada: sus datos son ficticios\.$/);
   assert.match(ui['reference-note'].textContent,/Se pierde al cerrar la ventana/);
   assert.equal(ui['reference-time'].textContent,'10:00');
 });
