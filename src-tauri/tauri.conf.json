@@ -6,7 +6,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "label": "main", "title": "Noctiris · Inicio de sesión", "width": 1050, "height": 780, "minWidth": 550, "minHeight": 550 }
+      { "label": "main", "title": "Noctiris · Programas de inicio", "width": 1050, "height": 780, "minWidth": 550, "minHeight": 550 }
     ],
     "security": {
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'"

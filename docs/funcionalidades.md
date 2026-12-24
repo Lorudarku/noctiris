@@ -18,42 +18,42 @@ Cada ficha describe lo que podrá comprobar una persona. Las tareas y las person
 
 **Pregunta** · ¿Qué cambió desde que tomé la referencia?
 
-La primera lectura válida establece la referencia. Las siguientes distinguen altas, modificaciones, retiradas y entradas sin cambios. Se puede filtrar el resultado y tomar una nueva referencia. Cerrar la aplicación termina la sesión.
+La primera lectura válida establece la referencia. Las siguientes distinguen entradas nuevas, modificadas, retiradas y sin cambios. El panel explica qué significa cada etiqueta, pero no muestra qué ha cambiado en una entrada modificada. Se puede filtrar el resultado y tomar una nueva referencia. Cerrar la aplicación termina la sesión.
 
-**Prueba de aceptación** · En la demo, simular cambios muestra una alta, una modificación y una retirada. «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
+**Prueba de aceptación** · En la demo, simular cambios muestra una entrada «Nueva», una «Modificada» y una «Retirada». «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
 
 ## F03 · Interpretar lecturas incompletas · Propuesta 0.3
 
 **Pregunta** · ¿Ha desaparecido una entrada o ha dejado de ser legible?
 
-Ejemplo ficticio. La referencia incluye Faro.desktop. La lectura siguiente omite un archivo y deja de mostrar Faro.desktop. El contador no permite atribuir la omisión a un archivo concreto, así que Faro queda como ausencia por confirmar.
+Ejemplo ficticio. La referencia incluye Faro.desktop. La lectura siguiente omite un archivo y deja de mostrar Faro.desktop. El contador no permite atribuir la omisión a un archivo concreto, así que Faro queda en duda y figura como «Quizá retirada».
 
 El estado de una entrada depende de las omisiones de cada lectura:
 
 | Referencia | Lectura actual | Falta una entrada | Aparece una entrada |
 | --- | --- | --- | --- |
 | Completa | Completa | Retirada | Nueva |
-| Completa | Con omisiones | Ausencia por confirmar | Nueva |
-| Con omisiones | Completa | Retirada | Alta por confirmar |
-| Con omisiones | Con omisiones | Ausencia por confirmar | Alta por confirmar |
+| Completa | Con omisiones | Quizá retirada | Nueva |
+| Con omisiones | Completa | Retirada | Quizá nueva |
+| Con omisiones | Con omisiones | Quizá retirada | Quizá nueva |
 
-«Modificada» y «Sin cambios» siempre están confirmadas, porque la entrada se ha leído las dos veces. Lo que está por confirmar tiene su propio total.
+«Modificada» y «Sin cambios» nunca quedan en duda, porque la entrada se ha leído las dos veces. Las entradas en duda tienen su propio total.
 
-- Cada lectura se compara con la referencia, no con la lectura anterior. Una retirada confirmada puede pasar a «por confirmar» si la lectura siguiente omite archivos.
-- Un alta por confirmar no se aclara volviendo a leer. Una referencia nueva solo ayuda si ya no omite archivos.
+- Cada lectura se compara con la referencia, no con la lectura anterior. Una entrada «Retirada» puede pasar a «Quizá retirada» si la lectura siguiente omite archivos.
+- Una entrada «Quizá nueva» no se aclara volviendo a leer. Una referencia nueva solo ayuda si ya no omite archivos.
 - El lector de Windows nunca omite: lee todo o falla. Allí estos estados solo se ven en la demo.
 
 Casos que hay que comprobar:
 
 | Situación | Resultado esperado |
 | --- | --- |
-| Referencia y captura completas, falta Faro | Retirada confirmada respecto a la referencia. |
-| La captura omite archivos y falta Faro | Ausencia por confirmar, excluida del total de retiradas confirmadas. |
-| La referencia tenía omisiones y ahora aparece una entrada | Alta por confirmar, excluida del total de altas confirmadas. |
+| Referencia y captura completas, falta Faro | «Retirada», incluida en su total. |
+| La captura omite archivos y falta Faro | «Quizá retirada», excluida del total de retiradas. |
+| La referencia tenía omisiones y ahora aparece una entrada | «Quizá nueva», excluida del total de nuevas. |
 | Fallo de lectura | Se conserva el último resultado válido. |
 | Nueva lectura completa con referencia completa | Se recalculan los estados y desaparecen las dudas resueltas. |
 
-**Prueba de aceptación** · Verificar los cinco casos con datos ficticios. En la demo, «Simular archivo omitido» muestra dos ausencias por confirmar y ninguna retirada. La lista, los contadores, el resumen y el filtro coinciden. El estado se entiende sin depender del color.
+**Prueba de aceptación** · Verificar los cinco casos con datos ficticios. En la demo, «Simular archivo sin leer» muestra dos entradas «Quizá retirada» y ninguna «Retirada». La lista, los contadores, el resumen y el filtro coinciden. El estado se entiende sin depender del color.
 
 ## F04 · Ampliar el inventario · Propuesta 0.4
 
@@ -76,7 +76,7 @@ El usuario elige si desea guardar una referencia local, puede ver su fecha y bor
 **Pregunta** · ¿Qué parte de mi equipo estoy viendo, de qué hora es y qué pasa si cierro la ventana?
 
 - Junto al resultado, el panel explica con palabras corrientes qué lista se ha leído y qué queda fuera. El distintivo técnico se mantiene.
-- Muestra la hora de la referencia y la de la última lectura válida. Si no son de hoy, añade la fecha, aunque la ventana siga abierta sin volver a leer. Un fallo no cambia ninguna de las dos.
+- Muestra cuándo se tomó la referencia y cuándo se leyeron los datos. Si no son de hoy, añade la fecha, aunque la ventana siga abierta sin volver a leer. Un fallo no cambia ninguna de las dos.
 - Indica que la referencia se pierde al cerrar la ventana y que tomar una nueva la sustituye.
 - La demo avisa de que sus datos son ficticios y dice qué leería la aplicación en un equipo real.
 
