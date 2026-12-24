@@ -16,7 +16,19 @@ const labels = {
   'unsure-added':'Alta por confirmar', 'unsure-removed':'Ausencia por confirmar'
 };
 const unsure = row => row.state.startsWith('unsure-');
+const origins = {
+  'linux-xdg':'Los programas que el escritorio puede abrir cuando inicias sesión, según los archivos de autoinicio de tu usuario. ' +
+    'No se han leído los que comparten todos los usuarios ni los servicios del sistema.',
+  'windows-run':'Los programas que Windows puede abrir cuando inicias sesión, según una lista del registro propia de tu usuario. ' +
+    'No se han leído la carpeta Inicio, los programas que comparten todos los usuarios, las tareas programadas ni los servicios.',
+  demo:'Nada de tu equipo: estos datos son ficticios. En un equipo real, la aplicación leería los programas que Windows o Linux ' +
+    'puede abrir cuando inicias sesión con tu usuario. No leería los que comparten todos los usuarios ni los servicios del sistema.'
+};
 let reference = null;
+// Horas del reloj del equipo. Solo se muestran y no intervienen en la comparación.
+let referenceTime = null;
+let readTime = null;
+let failed = false;
 let rows = [];
 let compared = false;
 let step = 0;
@@ -50,6 +62,22 @@ function coverage(skipped) {
       'Volver a leer no lo aclara. Tomar una referencia nueva solo ayuda si ya no omite archivos.');
   }
   return texts.join(' ');
+}
+
+function formatTime(date) {
+  const time = date.toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+  if (date.toDateString() === new Date().toDateString()) return time;
+  return date.toLocaleDateString('es', {day:'numeric', month:'long'})+', '+time;
+}
+
+// Se repite cada minuto. Si el texto no cambia no se toca, para que un lector de pantalla no lo repita.
+function showTimes() {
+  if (reference === null) return;
+  const texts = {'reference-time':formatTime(referenceTime), 'read-time':formatTime(readTime)};
+  if (failed) texts.message = 'No se pudo leer. Se conserva el resultado de la lectura anterior ('+texts['read-time']+').';
+  for (const [id, text] of Object.entries(texts)) {
+    if (byId(id).textContent !== text) byId(id).textContent = text;
+  }
 }
 
 function render() {
@@ -89,7 +117,17 @@ async function scan(reset = false) {
     }
     const nextRows = compareEntries(first ? entries : reference.entries, entries, source,
       {reference:first ? skipped : reference.skipped, current:skipped});
-    if (first) reference = capture;
+    readTime = new Date();
+    if (first) {
+      reference = capture;
+      referenceTime = readTime;
+    }
+    failed = false;
+    byId('context').hidden = false;
+    byId('origin').textContent = origins[source];
+    byId('reference-note').textContent = 'Se pierde al cerrar la ventana.' +
+      (first || demo ? '' : ' Si tomas una nueva, esta se sustituye y no se puede recuperar.');
+    showTimes();
     if (!demo) {
       const linux = source === 'linux-xdg';
       byId('mode').textContent = linux ? 'Linux · XDG' : 'Windows · Run';
@@ -116,9 +154,12 @@ async function scan(reset = false) {
     byId('scan').hidden = demo && step === examples.length-1;
   } catch {
     message.className = 'error';
-    message.textContent = reference === null ? 'No se pudo tomar la referencia. Reintenta la lectura.' :
-      'No se pudo leer. Se conserva el último resultado válido.';
-    if (reference === null) byId('scan').textContent = 'Reintentar';
+    failed = true;
+    message.textContent = '';
+    if (reference === null) {
+      message.textContent = 'No se pudo tomar la referencia. Reintenta la lectura.';
+      byId('scan').textContent = 'Reintentar';
+    } else showTimes();
   } finally {
     byId('scan').disabled = byId('reset').disabled = false;
   }
@@ -130,4 +171,5 @@ byId('subtitle').textContent = demo ? 'Explora el panel sin acceder a tu equipo.
 byId('scan').onclick = () => scan();
 byId('reset').onclick = () => scan(true);
 byId('filter').onchange = render;
+setInterval(showTimes, 60000);
 scan();
