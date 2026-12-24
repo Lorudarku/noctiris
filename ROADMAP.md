@@ -2,18 +2,19 @@
 
 Noctiris ayuda a entender qué ha cambiado en un equipo Windows o Linux. La primera pregunta es «¿qué ha cambiado en mi configuración de inicio desde que abrí la aplicación?».
 
-**Base de trabajo** · El prototipo 0.2 compara dos lecturas durante una sesión. El siguiente paso es validar ambos sistemas. Las versiones posteriores son propuestas revisables. El estado de las tareas se consulta en GitHub Projects.
+**Base de trabajo** · La versión 0.3 compara lecturas durante una sesión, avisa de lo que no se puede saber porque quedaron archivos sin leer y explica qué se ha leído y cuándo. El siguiente paso es validarla en ambos sistemas. Las versiones posteriores son propuestas revisables. El estado de las tareas se consulta en GitHub Projects.
 
 ## Ahora
 
 | Versión | Objetivo | Cómo se comprueba |
 | --- | --- | --- |
 | 0.1 · Antecedente | Explorar la comparación de entradas de inicio. | El prototipo da paso a la base multiplataforma. |
-| 0.2 · Validación | Leer Run del usuario en Windows y XDG del usuario en Arch Linux. | Ambos responsables abren la app nativa desde el mismo commit, comprueban dos lecturas estables y verifican los fallos con datos de prueba. |
+| 0.2 · Antecedente | Leer Run del usuario en Windows y XDG del usuario en Arch Linux. | Ambos responsables abren la app nativa desde el mismo commit, comprueban dos lecturas estables y verifican los fallos con datos de prueba. El resultado está en la [tarea V1](https://github.com/Lorudarku/noctiris/issues/4). |
+| 0.3 · Validación | Distinguir una entrada retirada de otra que quizá no se ha podido leer, identificar la fuente y entender cuánto dura la referencia. | Se cumplen los casos de F03 y F06 del [catálogo funcional](docs/funcionalidades.md). Ambos responsables prueban el mismo commit en la [tarea V2](https://github.com/Lorudarku/noctiris/issues/15). |
 
 ## Siguiente versión
 
-**0.3 · Entender los cambios.** Mejorar el panel existente. El usuario distingue una retirada de una ausencia dudosa, identifica la fuente y entiende cuánto dura la referencia. Probar la experiencia con tres personas usando datos ficticios. El [catálogo funcional](docs/funcionalidades.md) describe los casos de aceptación.
+Está por decidir. En la [tarea U1](https://github.com/Lorudarku/noctiris/issues/14), al menos una persona ajena al proyecto prueba el panel con datos ficticios. Una sola respuesta detecta problemas, pero no demuestra que el panel se entienda en general. Con lo que diga, o con nuestro criterio si no encontramos a nadie, se decide si la siguiente versión es la 0.4 o si se adelanta la referencia guardada de la 0.5.
 
 ## Después
 
