@@ -71,6 +71,19 @@ El usuario elige si desea guardar una referencia local, puede ver su fecha y bor
 
 **Prueba de aceptación** · Sin activar la función, al reiniciar se parte de cero. Con la opción activa se recupera una referencia válida. Al borrarla y reabrir, deja de estar disponible. Una referencia incompatible produce una explicación y permite empezar de nuevo.
 
+## F06 · Saber qué se ha leído y cuándo · Propuesta 0.3
+
+**Pregunta** · ¿Qué parte de mi equipo estoy viendo, de qué hora es y qué pasa si cierro la ventana?
+
+- Junto al resultado, el panel explica con palabras corrientes qué lista se ha leído y qué queda fuera. El distintivo técnico se mantiene.
+- Muestra la hora de la referencia y la de la última lectura válida. Si no son de hoy, añade la fecha, aunque la ventana siga abierta sin volver a leer. Un fallo no cambia ninguna de las dos.
+- Indica que la referencia se pierde al cerrar la ventana y que tomar una nueva la sustituye.
+- La demo avisa de que sus datos son ficticios y dice qué leería la aplicación en un equipo real.
+
+Las horas salen del reloj del equipo, solo se muestran y no se guardan. Quedan fuera guardar la referencia entre sesiones, que es F05, y añadir otras fuentes, que es F04.
+
+**Prueba de aceptación** · Con un reloj simulado, la referencia es de las 10:32 y otra lectura de las 10:40. Si falla la siguiente, el mensaje dice que el resultado es de las 10:40 y las dos horas se conservan. Al pasar la medianoche aparece la fecha. Una referencia nueva actualiza ambas.
+
 ## Para futuras propuestas
 
 Añadir una ficha cuando se vaya a priorizar la idea. Indicar la pregunta del usuario, el alcance por sistema, las exclusiones, los datos que se manejan y una prueba con datos ficticios. Usar el identificador de la ficha en las issues relacionadas.

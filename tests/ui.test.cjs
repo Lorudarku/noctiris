@@ -12,12 +12,23 @@ class Element {
   get childElementCount() { return this.children.length; }
   setAttribute(name, value) { this[name] = value; }
 }
-async function load(invoke) {
+// Reloj simulado. Las horas son locales, así que no dependen de la zona horaria.
+function fakeClock(...local) {
+  const clock = {now:new Date(...local).getTime(), minute:() => {}};
+  clock.set = (...next) => { clock.now = new Date(...next).getTime(); };
+  clock.Date = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock.now])); }
+  };
+  clock.setInterval = task => { clock.minute = task; };
+  return clock;
+}
+async function load(invoke, clock = fakeClock(2026,11,23,10,0)) {
   const elements = {};
   for (const [, id] of read('index.html').matchAll(/id="([^"]+)"/g)) elements[id] = new Element();
   const context = {
     document: { getElementById: id => elements[id], createElement: () => new Element() },
-    window: invoke ? { __TAURI__: {core:{invoke}} } : {}
+    window: invoke ? { __TAURI__: {core:{invoke}} } : {},
+    Date: clock.Date, setInterval: clock.setInterval
   };
   await vm.runInNewContext(read('compare.js') + '\n' + read('app.js'), context);
   return elements;
@@ -154,4 +165,71 @@ test('el mensaje separa los cambios confirmados de los dudosos', async () => {
   await ui.scan.onclick();
   assert.equal(ui.message.textContent,'Hay 1 cambio confirmado respecto a la referencia y 2 por confirmar.');
   assert.match(ui.coverage.textContent,/omitió 3 archivos\./);
+});
+test('muestra la hora de la referencia y la de la última lectura válida', async () => {
+  const clock = fakeClock(2026,11,23,10,32);
+  const queue = [[], [], null, null, []];
+  const ui = await load(async () => ({source:'linux-xdg', entries:queue.shift(), skipped:0}), clock);
+  const times = () => [ui['reference-time'].textContent, ui['read-time'].textContent];
+  assert.equal(ui.context.hidden,false);
+  assert.deepEqual(times(),['10:32','10:32']);
+  assert.match(ui['reference-note'].textContent,/Se pierde al cerrar la ventana/);
+  assert.doesNotMatch(ui['reference-note'].textContent,/sustituye/);
+  clock.set(2026,11,23,10,40);
+  await ui.scan.onclick();
+  assert.deepEqual(times(),['10:32','10:40']);
+  assert.match(ui['reference-note'].textContent,/sustituye/);
+  // Ni una lectura fallida ni una referencia nueva fallida cambian las horas.
+  clock.set(2026,11,23,10,55);
+  for (const button of [ui.scan, ui.reset]) {
+    await button.onclick();
+    assert.equal(ui.message.className,'error');
+    assert.match(ui.message.textContent,/lectura anterior \(10:40\)/);
+    assert.deepEqual(times(),['10:32','10:40']);
+  }
+  await ui.reset.onclick();
+  assert.equal(ui.message.className,'');
+  assert.deepEqual(times(),['10:55','10:55']);
+});
+test('al cambiar de día añade la fecha sin volver a leer', async () => {
+  const clock = fakeClock(2026,11,23,23,50);
+  let n = 0;
+  const ui = await load(async () => {
+    if (++n === 2) throw Error();
+    return {source:'windows-run', entries:[], skipped:0};
+  }, clock);
+  clock.set(2026,11,23,23,58);
+  await ui.scan.onclick();
+  clock.minute();
+  assert.equal(ui['read-time'].textContent,'23:50');
+  clock.set(2026,11,24,0,1);
+  clock.minute();
+  assert.equal(n,2);
+  assert.equal(ui['reference-time'].textContent,'23 de diciembre, 23:50');
+  assert.match(ui.message.textContent,/\(23 de diciembre, 23:50\)/);
+  await ui.scan.onclick();
+  assert.equal(ui['reference-time'].textContent,'23 de diciembre, 23:50');
+  assert.equal(ui['read-time'].textContent,'00:01');
+  assert.doesNotMatch(ui.message.textContent,/anterior/);
+});
+test('explica el origen y no lo anticipa si falla la primera lectura', async () => {
+  let fail = true;
+  const ui = await load(async () => {
+    if (fail) throw Error();
+    return {source:'windows-run', entries:[], skipped:0};
+  });
+  assert.notEqual(ui.context.hidden,false);
+  assert.equal(ui['read-time'].textContent,undefined);
+  fail = false;
+  await ui.scan.onclick();
+  assert.equal(ui.context.hidden,false);
+  assert.match(ui.origin.textContent,/Windows puede abrir cuando inicias sesión/);
+  const linux = await load(async () => ({source:'linux-xdg', entries:[], skipped:0}));
+  assert.match(linux.origin.textContent,/archivos de autoinicio de tu usuario/);
+});
+test('la demo avisa de que es ficticia y dice qué leería la aplicación', async () => {
+  const ui = await load();
+  assert.match(ui.origin.textContent,/ficticios.*equipo real.*leería/);
+  assert.match(ui['reference-note'].textContent,/Se pierde al cerrar la ventana/);
+  assert.equal(ui['reference-time'].textContent,'10:00');
 });
