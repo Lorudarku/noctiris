@@ -35,3 +35,25 @@ test('Linux preserva nombres que solo difieren en mayúsculas', () => {
 test('un origen desconocido falla de forma explícita', () => {
   assert.throws(() => compare([], [], 'unknown'));
 });
+test('las omisiones de cada lectura deciden qué cambios quedan por confirmar', () => {
+  const before = [a,b], after = [{...a,revision:'4'},c];
+  // [omisiones de la referencia, omisiones de la lectura actual, alta, ausencia]
+  for (const [reference, current, appears, missing] of [
+    [0, 0, 'added', 'removed'],
+    [0, 2, 'added', 'unsure-removed'],
+    [1, 0, 'unsure-added', 'removed'],
+    [1, 2, 'unsure-added', 'unsure-removed']
+  ]) {
+    const rows = compare(before, after, 'linux-xdg', {reference, current});
+    const state = name => rows.find(row => row.name === name).state;
+    assert.equal(state('Faro'),appears);
+    assert.equal(state('Notas'),missing);
+    // Lo que se ha leído las dos veces siempre está confirmado.
+    assert.equal(state('Brisa'),'changed');
+    assert.ok(compare(before, before, 'linux-xdg', {reference, current}).every(row => row.state === 'same'));
+  }
+});
+test('lo que está por confirmar va después de los cambios confirmados', () => {
+  const rows = compare([a,b],[{...a,revision:'4'},c],'demo',{reference:1,current:1});
+  assert.deepEqual(rows.map(row => row.state),['changed','unsure-added','unsure-removed']);
+});

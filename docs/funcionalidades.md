@@ -20,15 +20,30 @@ Cada ficha describe lo que podrá comprobar una persona. Las tareas y las person
 
 La primera lectura válida establece la referencia. Las siguientes distinguen altas, modificaciones, retiradas y entradas sin cambios. Se puede filtrar el resultado y tomar una nueva referencia. Cerrar la aplicación termina la sesión.
 
-**Prueba de aceptación** · En la demo, simular cambios muestra una alta, una modificación y una retirada. «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios.
-
-**Limitación conocida** · En el prototipo una entrada omitida que antes se podía leer puede contar como retirada. El aviso actual informa del riesgo. F03 propone corregir esa ambigüedad.
+**Prueba de aceptación** · En la demo, simular cambios muestra una alta, una modificación y una retirada. «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
 
 ## F03 · Interpretar lecturas incompletas · Propuesta 0.3
 
 **Pregunta** · ¿Ha desaparecido una entrada o ha dejado de ser legible?
 
-Ejemplo ficticio. La referencia incluye Faro.desktop. La lectura siguiente omite un archivo y deja de mostrar Faro.desktop. Con el contador actual no se puede atribuir la omisión a un archivo concreto.
+Ejemplo ficticio. La referencia incluye Faro.desktop. La lectura siguiente omite un archivo y deja de mostrar Faro.desktop. El contador no permite atribuir la omisión a un archivo concreto, así que Faro queda como ausencia por confirmar.
+
+El estado de una entrada depende de las omisiones de cada lectura:
+
+| Referencia | Lectura actual | Falta una entrada | Aparece una entrada |
+| --- | --- | --- | --- |
+| Completa | Completa | Retirada | Nueva |
+| Completa | Con omisiones | Ausencia por confirmar | Nueva |
+| Con omisiones | Completa | Retirada | Alta por confirmar |
+| Con omisiones | Con omisiones | Ausencia por confirmar | Alta por confirmar |
+
+«Modificada» y «Sin cambios» siempre están confirmadas, porque la entrada se ha leído las dos veces. Lo que está por confirmar tiene su propio total.
+
+- Cada lectura se compara con la referencia, no con la lectura anterior. Una retirada confirmada puede pasar a «por confirmar» si la lectura siguiente omite archivos.
+- Un alta por confirmar no se aclara volviendo a leer. Una referencia nueva solo ayuda si ya no omite archivos.
+- El lector de Windows nunca omite: lee todo o falla. Allí estos estados solo se ven en la demo.
+
+Casos que hay que comprobar:
 
 | Situación | Resultado esperado |
 | --- | --- |
@@ -38,7 +53,7 @@ Ejemplo ficticio. La referencia incluye Faro.desktop. La lectura siguiente omite
 | Fallo de lectura | Se conserva el último resultado válido. |
 | Nueva lectura completa con referencia completa | Se recalculan los estados y desaparecen las dudas resueltas. |
 
-**Prueba de aceptación** · Verificar los cinco casos con datos ficticios. La lista, los contadores, el resumen y el filtro coinciden. El estado se entiende sin depender del color.
+**Prueba de aceptación** · Verificar los cinco casos con datos ficticios. En la demo, «Simular archivo omitido» muestra dos ausencias por confirmar y ninguna retirada. La lista, los contadores, el resumen y el filtro coinciden. El estado se entiende sin depender del color.
 
 ## F04 · Ampliar el inventario · Propuesta 0.4
 
