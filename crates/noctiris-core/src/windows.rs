@@ -130,7 +130,8 @@ mod tests {
         let expected = serde_json::json!({
             "source": "windows-run",
             "entries": [{ "name": "Faro", "revision": revision }],
-            "skipped": 0
+            "skipped": 0,
+            "omitted": []
         });
         assert_eq!(snapshot, expected);
 
