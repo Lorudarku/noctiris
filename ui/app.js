@@ -22,7 +22,8 @@ const origins = {
   'windows-run':'Los programas que Windows puede abrir cuando inicias sesión, según una lista del registro propia de tu usuario. ' +
     'No se han leído la carpeta Inicio, los programas que comparten todos los usuarios, las tareas programadas ni los servicios.',
   demo:'En tu equipo, la aplicación leería los programas que Windows o Linux puede abrir cuando inicias sesión con tu usuario. ' +
-    'No leería los que comparten todos los usuarios ni los servicios del sistema. Esta demo no lee nada: sus datos son ficticios.'
+    'No leería los que comparten todos los usuarios ni los servicios del sistema. En Windows tampoco leería la carpeta Inicio ni ' +
+    'las tareas programadas. Esta demo no lee nada de tu equipo: sus datos son ficticios.'
 };
 let reference = null;
 // Horas del reloj del equipo. Solo se muestran y no intervienen en la comparación.
@@ -40,6 +41,8 @@ function element(tag, value, className) {
   return node;
 }
 
+const files = count => count === 1 ? '1 archivo' : count+' archivos';
+
 function summary() {
   const doubts = rows.filter(unsure).length;
   const changes = rows.filter(row => row.state !== 'same').length - doubts;
@@ -53,12 +56,11 @@ function summary() {
 function coverage(skipped) {
   const texts = [];
   if (compared && skipped) {
-    texts.push((skipped === 1 ? 'Ha quedado 1 archivo sin leer. Si falta una entrada, podría ser ese archivo' :
-      'Han quedado '+skipped+' archivos sin leer. Si falta una entrada, podría ser uno de ellos')+
-      ', así que todas las que faltan quedan en duda.');
+    texts.push('Los datos se leyeron con '+files(skipped)+' sin leer. Si falta una entrada, podría ser '+
+      (skipped === 1 ? 'ese archivo' : 'uno de ellos')+', así que todas las que faltan quedan en duda.');
   }
   if (reference.skipped) {
-    texts.push('La referencia se tomó con '+(reference.skipped === 1 ? '1 archivo' : reference.skipped+' archivos')+' sin leer. ' +
+    texts.push('La referencia se tomó con '+files(reference.skipped)+' sin leer. ' +
       'Si aparece una entrada, puede que ya estuviera. Volver a leer no lo aclara. ' +
       'Tomar una referencia nueva solo ayuda si ya no quedan archivos sin leer.');
   }
@@ -127,7 +129,8 @@ async function scan(reset = false) {
     failed = false;
     byId('context').hidden = false;
     byId('origin').textContent = origins[source];
-    byId('reference-note').textContent = 'Es la lectura con la que se compara. Se pierde al cerrar la ventana.' +
+    byId('doubt-note').hidden = source === 'windows-run'; // El lector de Windows no omite entradas.
+    byId('reference-note').textContent = 'Se pierde al cerrar la ventana.' +
       (first || demo ? '' : ' Si tomas una nueva, esta se sustituye y no se puede recuperar.');
     showTimes();
     if (!demo) {
@@ -135,7 +138,7 @@ async function scan(reset = false) {
       byId('mode').textContent = linux ? 'Linux · XDG' : 'Windows · Run';
       byId('scope').textContent = linux
         ? 'Se comparan archivos .desktop de autoinicio del usuario, incluidos los desactivados. También cuentan los cambios de comentarios.'
-        : 'Se comparan valores de la clave Run del usuario actual.';
+        : 'Se comparan los valores de la clave Run del usuario actual. Noctiris no comprueba si Windows los tiene desactivados.';
     }
     rows = nextRows;
     compared = !first;

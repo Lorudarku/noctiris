@@ -45,7 +45,7 @@ Según la [especificación XDG Autostart](https://specifications.freedesktop.org
 Consecuencias al comparar dentro de una sesión:
 
 - Añadir `Hidden=true` a un archivo que ya existía aparece como **modificación**, no como retirada.
-- Un archivo nuevo con `Hidden=true` aparece como **alta**, aunque su efecto puede ser el contrario: si tiene el mismo nombre que una entrada global, la desactiva para ese usuario.
+- Un archivo nuevo con `Hidden=true` aparece como «Nueva», aunque su efecto puede ser el contrario: si tiene el mismo nombre que una entrada global, la desactiva para ese usuario.
 - Cualquier cambio de bytes cuenta como modificación, incluidos comentarios y espacios.
 - `Faro.desktop` y `faro.desktop` son entradas distintas. Un cambio en una no afecta a la otra.
 

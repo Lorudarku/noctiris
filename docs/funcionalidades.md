@@ -18,9 +18,9 @@ Cada ficha describe lo que podrá comprobar una persona. Las tareas y las person
 
 **Pregunta** · ¿Qué cambió desde que tomé la referencia?
 
-La primera lectura válida establece la referencia. Las siguientes distinguen altas, modificaciones, retiradas y entradas sin cambios. El panel explica qué significa cada etiqueta, pero no muestra qué ha cambiado en una entrada modificada. Se puede filtrar el resultado y tomar una nueva referencia. Cerrar la aplicación termina la sesión.
+La primera lectura válida establece la referencia. Las siguientes distinguen entradas nuevas, modificadas, retiradas y sin cambios. El panel explica qué significa cada etiqueta, pero no muestra qué ha cambiado en una entrada modificada. Se puede filtrar el resultado y tomar una nueva referencia. Cerrar la aplicación termina la sesión.
 
-**Prueba de aceptación** · En la demo, simular cambios muestra una alta, una modificación y una retirada. «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
+**Prueba de aceptación** · En la demo, simular cambios muestra una entrada «Nueva», una «Modificada» y una «Retirada». «Solo cambios» presenta tres filas. Al reiniciar la demo vuelven los datos de partida. En una fuente completa sin variaciones, dos lecturas dan cero cambios. Si alguna lectura omite archivos, se aplica F03.
 
 ## F03 · Interpretar lecturas incompletas · Propuesta 0.3
 

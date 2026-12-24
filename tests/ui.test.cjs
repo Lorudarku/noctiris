@@ -36,11 +36,12 @@ async function load(invoke, clock = fakeClock(2026,11,23,10,0)) {
 const counters = ui => Object.fromEntries(
   ['current','added','changed','removed','unsure'].map(id => [id, ui[id].textContent]));
 const tags = ui => ui.list.children.map(row => row.children[1].textContent);
+// En la referencia no hay nada que comparar, así que las filas no llevan etiqueta.
+const untagged = ui => ui.list.childElementCount > 0 && ui.list.children.every(row => row.childElementCount === 1);
 test('demo, filtro de cambios y reinicio', async () => {
   const ui = await load();
   assert.equal(ui.current.textContent,4);
-  // En la referencia no hay nada que comparar, así que las filas no llevan etiqueta.
-  assert.ok(ui.list.children.every(row => row.childElementCount === 1));
+  assert.ok(untagged(ui));
   await ui.scan.onclick();
   for (const id of ['added','changed','removed']) assert.equal(ui[id].textContent,1);
   ui.filter.checked = true;
@@ -54,11 +55,12 @@ test('demo, filtro de cambios y reinicio', async () => {
   assert.equal(ui.scan.hidden,true);
   assert.deepEqual(counters(ui),{current:3,added:1,changed:1,removed:0,unsure:2});
   assert.deepEqual(tags(ui),['Nueva','Modificada','Quizá retirada','Quizá retirada']);
-  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\..* quedan en duda\.$/);
+  assert.match(ui.coverage.textContent,/^Los datos se leyeron con 1 archivo sin leer\. .* podría ser ese archivo, .* quedan en duda\.$/);
   await ui.reset.onclick();
   assert.equal(ui.scan.hidden,false);
   assert.equal(ui.coverage.hidden,true);
   assert.equal(ui.list.childElementCount,4);
+  assert.ok(untagged(ui));
   assert.equal(ui.added.textContent,0);
   await ui.scan.onclick();
   assert.equal(ui.removed.textContent,1);
@@ -132,14 +134,14 @@ test('los cinco casos de F03 en la lista, los contadores, el mensaje y el filtro
   assert.deepEqual(counters(ui),doubtful);
   assert.deepEqual(tags(ui),['Quizá retirada']);
   assert.match(ui.message.textContent,/^No hay cambios claros .* Hay 1 entrada en duda\.$/);
-  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\./);
+  assert.match(ui.coverage.textContent,/^Los datos se leyeron con 1 archivo sin leer\./);
 
-  // Un fallo no se confunde con una omisión y conserva el resultado.
+  // Un fallo no se confunde con una omisión: el aviso sigue hablando de los datos en pantalla.
   await ui.scan.onclick();
   assert.equal(ui.message.className,'error');
   assert.match(ui.message.textContent,/^No se pudo leer/);
   assert.deepEqual(counters(ui),doubtful);
-  assert.match(ui.coverage.textContent,/^Ha quedado 1 archivo sin leer\./);
+  assert.match(ui.coverage.textContent,/^Los datos se leyeron con 1 archivo sin leer\./);
   assert.deepEqual(tags(ui),['Quizá retirada']);
 
   // Una lectura completa resuelve la duda.
@@ -161,12 +163,15 @@ test('el mensaje separa los cambios claros de las entradas en duda', async () =>
   const entry = (name, revision) => ({name:name+'.desktop',revision});
   const queue = [
     {source:'linux-xdg', entries:[entry('Atlas','1'),entry('Brisa','1'),entry('Faro','1')], skipped:0},
-    {source:'linux-xdg', entries:[entry('Atlas','2')], skipped:3}
+    {source:'linux-xdg', entries:[entry('Atlas','2')], skipped:3},
+    {source:'linux-xdg', entries:[entry('Atlas','2')], skipped:2}
   ];
   const ui = await load(async () => queue.shift());
   await ui.scan.onclick();
   assert.equal(ui.message.textContent,'Hay 1 cambio respecto a la referencia y 2 entradas en duda.');
-  assert.match(ui.coverage.textContent,/^Han quedado 3 archivos sin leer\./);
+  assert.match(ui.coverage.textContent,/^Los datos se leyeron con 3 archivos sin leer\. .* podría ser uno de ellos,/);
+  await ui.reset.onclick();
+  assert.match(ui.coverage.textContent,/^La referencia se tomó con 2 archivos sin leer\./);
 });
 test('muestra la hora de la referencia y la de la última lectura válida', async () => {
   const clock = fakeClock(2026,11,23,10,32);
@@ -226,12 +231,16 @@ test('explica el origen y no lo anticipa si falla la primera lectura', async () 
   await ui.scan.onclick();
   assert.equal(ui.context.hidden,false);
   assert.match(ui.origin.textContent,/Windows puede abrir cuando inicias sesión/);
+  assert.match(ui.scope.textContent,/no comprueba si Windows los tiene desactivados/);
+  // El lector de Windows no omite entradas, así que no hay dudas que explicar.
+  assert.equal(ui['doubt-note'].hidden,true);
   const linux = await load(async () => ({source:'linux-xdg', entries:[], skipped:0}));
   assert.match(linux.origin.textContent,/archivos de autoinicio de tu usuario/);
+  assert.equal(linux['doubt-note'].hidden,false);
 });
 test('la demo avisa de que es ficticia y dice qué leería la aplicación', async () => {
   const ui = await load();
-  assert.match(ui.origin.textContent,/^En tu equipo, la aplicación leería .* Esta demo no lee nada: sus datos son ficticios\.$/);
+  assert.match(ui.origin.textContent,/^En tu equipo, la aplicación leería .* carpeta Inicio .* Esta demo no lee nada de tu equipo: sus datos son ficticios\.$/);
   assert.match(ui['reference-note'].textContent,/Se pierde al cerrar la ventana/);
   assert.equal(ui['reference-time'].textContent,'10:00');
 });

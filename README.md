@@ -6,7 +6,7 @@
 
 ## Probar la demo
 
-Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una alta, una modificación y una retirada. Pulsad después **Simular archivo sin leer**: la retirada y otra entrada que falta pasan a «Quizá retirada». Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
+Extraed toda la carpeta y abrid `ui/index.html`. Pulsad **Simular cambios** y **Solo cambios**. Deben aparecer una entrada «Nueva», una «Modificada» y una «Retirada». Pulsad después **Simular archivo sin leer**: la retirada y otra entrada que falta pasan a «Quizá retirada». Reiniciad la demo para recuperar los datos de muestra. No hace falta instalar nada.
 
 ## Desarrollo
 
